@@ -84,6 +84,14 @@ pidx={p:i for i,p in enumerate(pens)}
 def short_pen(p):
     p=re.sub(r'PERUSAHAAN PERSEROAN \(PERSERO\)\s*','',p); p=re.sub(r'\s*DISINGKAT.*','',p); p=re.sub(r'^PT\.?\s+','',p)
     return p.strip().title().replace('Pt ','')
+# Pemetaan awal ATC level 2 untuk 50 zat aktif obat terbesar (perlu verifikasi dengan whocc.no)
+ATC_KEY={'Ethambutol + Isoniazid + Pyrazinamide + Rifampicin':'J04','Dolutegravir + Lamivudine + Tenofovir Disoproxil':'J05','Albumin Human, Usp':'B05','Sodium Chloride':'B05','Levonorgestrel':'G03','Fdc':'J04',
+'Calcium Chloride Dihydrate + Potassium Chloride + Sodium Chloride + Sodium Lactate':'B05','Paracetamol':'N02','Isoniazid + Rifapentine':'J04','Amoxicillin':'J01','Factor Viii':'B02','Ferrous Fumarate + Folic Acid':'B03',
+'Nitroglycerin':'C01','Insulin Aspart, Human':'A10','Hepatitis B Immune Globulin':'J06','Lansoprazole':'A02','Lenvatinib':'L01','Insulin Aspart, Human + Insulin Degludec':'A10','Nifedipine':'C08','Omeprazole':'A02',
+'Insulin Glargine':'A10','Ruxolitinib':'L01','Pretomanid':'J04','Goserelin Acetate':'L02','Efavirenz + Lamivudine + Tenofovir Disoproxil':'J05','Albendazole':'P02','Amlodipine':'C08','Mycophenolic Acid':'L04',
+'Acetylcysteine':'R05','Ibuprofen':'M01','Metformin':'A10','Ciclosporin':'L04','Sevoflurane':'N01','Trastuzumab':'L01','Fentanyl':'N02','Alectinib':'L01','Ifosfamide':'L01','Aripiprazole':'N05','Epoetin Alfa':'B03',
+'Bedaquiline':'J04','Cefixime':'J01','Brentuximab Vedotin':'L01','Cefadroxil':'J01','Budesonide + Formoterol Fumarate':'R03','Meropenem':'J01','Sildenafil':'G04','Tiotropium':'R03','Factor Ix':'B02',
+'Methylprednisolone':'H02','Tetanus Immune Globulin':'J06'}
 def scope(d):
     T=d.nilai.sum()
     kpi=dict(nilai=int(T),qty=int(d.qty.sum()),lines=len(d),orders=d.order_id.nunique(),satker=d.kode_satker.nunique(),klpd=d.kode_klpd.nunique(),
@@ -111,7 +119,7 @@ def scope(d):
         v=g.nilai.sum()
         if v<=0: continue
         pg=pmg[m]; sh=pg.v/max(pg.v.sum(),1); hhi=float((sh**2).sum())
-        imp=int(g[g.pdn=='IMPORT'].nilai.sum()); loc=int(g[g.pdn=='LOCAL'].nilai.sum())
+        imp=int(g[g.pdn=='IMPORT'].nilai.sum()); loc=int(g[g.pdn=='LOCAL'].nilai.sum()); iq=int(g[g.pdn=='IMPORT'].qty.sum())
         nloc=int(pg.isloc.sum()); nimp=int(pg.imp.sum()); npen=len(pg)
         tk=g[g.nilai_tkdn.notna()]
         tkdn=round(float(np.average(tk.nilai_tkdn,weights=tk.nilai)),1) if len(tk) and tk.nilai.sum()>0 else None
@@ -119,7 +127,7 @@ def scope(d):
         risk=round(100*(0.40*impsh+0.35*hhi+0.25*(1.0 if nloc==0 else 0.6 if nloc==1 else 0.25 if nloc==2 else 0)),1)
         jkn=g[g.koleksi.fillna('').str.contains('Jaminan Kesehatan|JKN',regex=True)&~g.koleksi.fillna('').str.contains('Non')].nilai.sum()/v
         molid[m]=len(mols)
-        mols.append(dict(n=lab[m],k=g.nama_kategori_2.mode().iat[0],k3=g.nama_kategori_3.mode().iat[0],v=int(v),q=int(g.qty.sum()),l=len(g),
+        mols.append(dict(iq=iq,a=ATC_KEY.get(m.title()) if g.nama_kategori_2.mode().iat[0]=='Obat' else None,n=lab[m],k=g.nama_kategori_2.mode().iat[0],k3=g.nama_kategori_3.mode().iat[0],v=int(v),q=int(g.qty.sum()),l=len(g),
             s=g.kode_satker.nunique(),p=g.product_id.nunique(),i=imp,o=loc,np=npen,nl=nloc,ni=nimp,h=round(hhi,3),t=tkdn,r=risk,j=round(float(jkn),2),
             sd=[[k,int(x)] for k,x in g.groupby('sed').nilai.sum().sort_values(ascending=False).head(3).items()],
             mo=[int(x) for x in mm.loc[m].values],

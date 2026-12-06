@@ -6,464 +6,315 @@
 <title>Radar Ketahanan Obat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE work, cinematic: a night control room watching the national medicine supply
-   IDEA a radar screen: every active ingredient is a star, its position says how exposed it is
-   PICTURE the risk constellation (concentration x import dependence, size = spend), then strips per question
-   COLOUR petrol-black ground, foil ivory = local, signal red = import / risk, muted steel for structure
-   TYPE Big Shoulders Display for titles and big figures + Inter for text
-   LAYOUT finding across the top, constellation full width beneath with figures in a side rail; phone stacks */
-:root{color-scheme:dark;--bg:#0a1417;--p1:#0f1d21;--p2:#14262b;--ln:#22363d;--ink:#eef3f1;--mu:#93a7aa;--loc:#e8e1d1;--imp:#ff5847;--na:#55686c;--hi:#7fd3e0}
+/* VOICE everyday-work: a friendly briefing for policy analysts, plain Indonesian, one question per section
+   IDEA a ministry fact sheet: each card answers one research question (TK1–TK5) with one picture and one sentence
+   PICTURE split bars lokal vs impor for the top 20, three shelves of "aman / waspada / bergantung impor", a tile map of Indonesia
+   COLOUR white ground, sky band, ink navy; sky blue = lokal, orange = impor; dark = same idea at night
+   TYPE Plus Jakarta Sans (designed for Jakarta) for everything
+   LAYOUT sky band with the answer + search on top; question cards stacked full width; phones stack everything */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a2b);--card:light-dark(#f4f8fc,#13243a);--ln:light-dark(#dbe5ef,#24384f);--ink:light-dark(#10223a,#eaf1f8);--mu:light-dark(#566a80,#9fb3c8);--sky:light-dark(#4fb3e8,#2b84b6);--loc:light-dark(#2f9bd6,#5cbcf0);--imp:#ff7a1a;--ok:light-dark(#2f9bd6,#5cbcf0);--warn:#f2b33d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:70px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
-h2{font-size:clamp(30px,3.6vw,46px)}
-h3{font-size:17px;margin:0 0 8px;font-weight:600}
-p{margin:0 0 12px}
-a{color:var(--hi)}
-.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.mu{color:var(--mu)}.sm{font-size:13.5px}
-.loc{color:var(--loc)}.imp{color:var(--imp)}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+p{margin:0 0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.mu{color:var(--mu)}.sm{font-size:14px}
+.L{color:var(--loc);font-weight:700}.I{color:var(--imp);font-weight:700}
 .nw{white-space:nowrap}
-.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
-.scroll{overflow-x:auto}
-.panel{background:var(--p1);border:1px solid var(--ln);border-radius:10px;padding:18px}
-.tip{position:absolute;pointer-events:none;background:#071013f0;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:13.5px;max-width:280px;display:none;z-index:5}
-svg text{font-family:Inter,sans-serif;font-size:13px;fill:var(--mu)}
-button,select,input{font:inherit;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:#0a1417ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--ln)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(5vw,16px)}
-.brand{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:22px;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
-.brand i{width:12px;height:12px;border-radius:50%;background:var(--imp);box-shadow:0 0 0 4px #ff584733}
-.nav{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;flex:1}
-.nav a{color:var(--mu);text-decoration:none;padding:4px 0}.nav a:hover{color:var(--ink)}
-.seg{display:flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}
-.seg button{background:none;border:0;padding:8px 14px;font-size:13.5px;cursor:pointer;color:var(--mu);min-height:38px}
-.top .nav::-webkit-scrollbar{display:none}
-@media(max-width:700px){.top{position:static}.nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;gap:16px}.nav a{white-space:nowrap}}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.seg button:focus-visible{outline:2px solid var(--hi);outline-offset:-2px}
+.top{background:var(--sky);color:#0b1d33;padding:22px 0 30px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+.logo b{display:inline-block;width:22px;height:12px;border-radius:6px;background:linear-gradient(90deg,#fff 50%,var(--imp) 50%)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.ctl select{font:inherit;font-size:15px;color:#0b1d33;background:#ffffffd9;border:0;border-radius:999px;padding:9px 14px;min-height:42px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;margin-top:26px;align-items:center}
+.hero h1{font-size:clamp(28px,3.4vw,44px);font-weight:800}
+.hero p{font-size:17px;margin-top:12px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:#ffffffe6;border-radius:16px;padding:14px 16px;color:#10223a}
+.kpi b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;line-height:1.1}
+.kpi span{font-size:13.5px;color:#41546b}
+.srch{margin-top:22px;position:relative;max-width:640px}
+.srch input{width:100%;font:inherit;font-size:17px;padding:15px 18px 15px 46px;border-radius:14px;border:0;background:#fff;color:#10223a;box-shadow:0 2px 0 #0b1d3322}
+.srch svg{position:absolute;left:16px;top:17px}
+.sug{position:absolute;left:0;right:0;top:58px;background:#fff;color:#10223a;border-radius:12px;box-shadow:0 10px 30px #0b1d3333;z-index:9;overflow:hidden;display:none}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;background:none;border:0;padding:11px 16px;cursor:pointer;color:inherit}
+.sug button:hover,.sug button:focus{background:#eaf4fb;outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
+.chips button{font:inherit;background:#ffffff99;border:0;border-radius:999px;padding:5px 12px;cursor:pointer;color:#0b1d33}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top"><div class="wrap">
-  <div class="brand"><i></i>Radar Ketahanan Obat</div>
-  <nav class="nav" aria-label="Bagian">
-    <a href="#matriks">Matriks</a><a href="#impor">Impor</a><a href="#pasar">Pemasok</a><a href="#zonasi">Zonasi</a><a href="#explorer">Explorer</a><a href="#simulator">Simulator</a><a href="#catatan">Catatan</a>
-  </nav>
-  <div class="seg" role="group" aria-label="Basis data">
-    <button id="sc-all" aria-pressed="true" data-s="all">Semua pesanan</button>
-    <button id="sc-nd" aria-pressed="false" data-s="nd">Tanpa DRAFT</button>
+  <div class="bar">
+    <div class="logo"><b></b>Radar Ketahanan Obat · e-Katalog 2026</div>
+    <div class="ctl">
+      <select id="cat" aria-label="Jenis produk"><option value="Obat">Obat saja</option><option value="">Semua produk (termasuk vaksin)</option><option value="Vaksin">Vaksin saja</option></select>
+      <select id="sc" aria-label="Pesanan yang dihitung"><option value="all">Semua pesanan</option><option value="nd">Tanpa pesanan DRAFT</option></select>
+    </div>
+  </div>
+  <div class="hero">
+    <div>
+      <h1 id="h1">Memuat data e-Katalog…</h1>
+      <p id="lede">Ringkasan belanja obat pemerintah lewat e-Katalog tahun 2026, disusun untuk menjawab lima pertanyaan kajian kemandirian farmasi.</p>
+      <div class="srch">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.5" fill="none" stroke="#566a80" stroke-width="2.2"/><path d="M13.5 13.5 19 19" stroke="#566a80" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Cari obat, mis. insulin, amlodipine, albumin" autocomplete="off" aria-label="Cari obat">
+        <div class="sug" id="sug" role="listbox"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
   </div>
 </div></header>
 
 <style>
-.hero{background:radial-gradient(1200px 600px at 75% 30%,#12303a 0%,transparent 60%),var(--bg);padding-bottom:20px}
-.hero h1{font-size:clamp(36px,5vw,64px);max-width:20ch}
-.hero .lede{max-width:68ch;color:#cfdbda;margin-top:14px;font-size:17px}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:26px}
-#mx{min-height:560px;border:1px solid var(--ln);border-radius:12px;background:radial-gradient(circle at 50% 50%,#0f242a,#081013);overflow:hidden}
-.rail{display:grid;gap:12px;align-content:start}
-.kp{border-left:2px solid var(--ln);padding:4px 0 6px 14px}
-.kp .big{font-size:clamp(30px,3.4vw,46px);white-space:nowrap}
-.kp .sm{display:block}
-.kp.r{border-color:var(--imp)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mu);margin-top:10px}
-.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:14px}
-@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#mx{min-height:440px}}
+.sec{padding:clamp(30px,4.5vw,56px) 0;border-bottom:1px solid var(--ln)}
+.qh{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.tk{flex:none;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;border-radius:8px;padding:4px 9px;margin-top:6px}
+.ans{font-size:18px;max-width:70ch;margin:10px 0 18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.tog{display:inline-flex;background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:3px;margin-bottom:14px}
+.tog button{font:inherit;font-size:14.5px;border:0;background:none;color:var(--mu);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mu);margin-bottom:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rk{display:grid;grid-template-columns:2em minmax(0,15em) minmax(0,1fr) 6.5em;gap:12px;align-items:center;padding:7px 4px;border-radius:10px;cursor:pointer;font-size:15px}
+.rk:hover{background:var(--bg)}
+.rk .n{color:var(--mu);font-size:13px;text-align:right}
+.rk .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr{height:14px;border-radius:7px;background:var(--ln);overflow:hidden;display:flex}
+.tr span{display:block;height:100%;transition:width .6s ease}
+.rk .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){.rk{grid-template-columns:1.6em minmax(0,1fr) 5.6em;row-gap:4px}.rk .tr{grid-column:2/4;grid-row:2}}
 </style>
-<section class="band hero" id="matriks"><div class="wrap">
-  <h1 id="h1">Membaca 472 ribu baris e-Purchasing obat 2026…</h1>
-  <p class="lede" id="lede">Setiap titik pada radar adalah satu zat aktif. Semakin ke kanan, pasokannya semakin dikuasai segelintir penyedia. Semakin ke atas, semakin bergantung pada produk impor. Ukuran titik menunjukkan nilai belanja.</p>
-  <div class="hgrid">
-    <div>
-      <div class="fig" id="mx"><canvas id="mxc"></canvas><div class="tip" id="mxt"></div><div class="loading" id="ld">Memuat data…</div></div>
-      <div class="legend"><span><b style="background:var(--loc)"></b>Risiko rendah</span><span><b style="background:#ffa08f"></b>Sedang</span><span><b style="background:var(--imp)"></b>Tinggi</span><span>Kanan atas = rawan ganda (impor dan terkonsentrasi) · klik titik untuk detail</span></div>
+<section class="sec" id="tk1"><div class="wrap">
+  <div class="qh"><span class="tk">TK1</span><h2>Obat apa yang paling banyak dibeli, dan buatan mana?</h2></div>
+  <p class="ans" id="a1"></p>
+  <div class="tog" role="group" aria-label="Urutkan berdasarkan"><button id="byv" aria-pressed="true">Berdasarkan uang (Rp)</button><button id="byq" aria-pressed="false">Berdasarkan jumlah unit</button></div>
+  <div class="card">
+    <div class="key"><span><i style="background:var(--loc)"></i>Buatan dalam negeri</span><span><i style="background:var(--imp)"></i>Impor</span><span>Klik nama obat untuk melihat rinciannya</span></div>
+    <div id="top"></div>
+  </div>
+</div></section>
+
+<style>
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sh{border-radius:18px;padding:18px;border:1px solid var(--ln);background:var(--card)}
+.sh h3{font-size:18px;margin-bottom:2px}
+.sh .big{font-size:40px;font-weight:800;line-height:1.1}
+.sh ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.sh li button{font:inherit;font-size:13.5px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.sh.a{border-top:6px solid var(--ok)}.sh.w{border-top:6px solid var(--warn)}.sh.d{border-top:6px solid var(--imp)}
+@media(max-width:800px){.shelf{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="tk3"><div class="wrap">
+  <div class="qh"><span class="tk">TK3</span><h2>Berapa banyak industri dalam negeri yang membuatnya?</h2></div>
+  <p class="ans" id="a3"></p>
+  <div class="shelf" id="shelf"></div>
+  <p class="sm mu" style="margin-top:12px">Dihitung dari 20 obat pada daftar TK1 di atas (ikut pilihan uang/jumlah unit). Industri = pemegang produk di e-Katalog yang produknya berstatus dalam negeri.</p>
+</div></section>
+
+<style>
+.atc .rk{grid-template-columns:minmax(0,17em) minmax(0,1fr) 6.5em;cursor:default}
+@media(max-width:640px){.atc .rk{grid-template-columns:minmax(0,1fr) 5.6em}.atc .rk .tr{grid-column:1/3;grid-row:2}}
+</style>
+<section class="sec" id="tk5"><div class="wrap">
+  <div class="qh"><span class="tk">TK5</span><h2>Ke kelompok obat mana anggaran paling banyak mengalir?</h2></div>
+  <p class="ans" id="a5"></p>
+  <div class="card atc"><div id="atc"></div></div>
+  <p class="sm mu" style="margin-top:10px" id="a5n"></p>
+</div></section>
+
+<style>
+.tm{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:6px}
+.tl{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;padding:5px;font-size:11.5px;line-height:1.1;color:#10223a;overflow:hidden}
+.tl b{font-size:clamp(12px,1.5vw,19px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.lg{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mu);margin-top:10px}
+.lg i{width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,#e6f3fb,var(--imp))}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.tl span{display:none}.tl{padding:2px;justify-content:center;align-items:center}.tl b{font-size:10px}}
+</style>
+<section class="sec" id="tk4"><div class="wrap">
+  <div class="qh"><span class="tk">TK4</span><h2>Apakah harga obat sama di seluruh Indonesia?</h2></div>
+  <p class="ans" id="a4"></p>
+  <div class="two">
+    <div class="card"><div class="tm" id="tm" role="img" aria-label="Peta petak provinsi: selisih harga katalog"></div><div class="lg"><span>+0%</span><i></i><span id="zmax"></span><span>lebih mahal dari wilayah termurah</span></div></div>
+    <div class="card sm">
+      <h3 style="font-size:17px;margin-bottom:8px">Yang belum terlihat dari data ini</h3>
+      <p>Peta ini hanya menunjukkan <b>harga</b> di katalog. Untuk menilai akses secara utuh, masih dibutuhkan:</p>
+      <ul style="padding-left:18px;margin:0">
+        <li>Data distribusi e-Report PBF: apakah obat benar-benar sampai ke daerah.</li>
+        <li>Data kekosongan stok di fasilitas kesehatan.</li>
+        <li>Waktu tunggu pesanan, yang bisa dilihat dari pesanan yang masih berstatus DRAFT.</li>
+      </ul>
     </div>
-    <div class="rail" id="rail"></div>
+  </div>
+</div></section>
+
+<section class="sec" id="tk2"><div class="wrap">
+  <div class="qh"><span class="tk">TK2</span><h2>Bahan bakunya dari mana?</h2></div>
+  <div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px" id="tk2c">
+    <div><p class="ans" style="margin-top:0">Belum bisa dijawab dari e-Katalog, karena katalog hanya mencatat <b>obat jadi</b>, bukan bahan bakunya.</p><p class="mu sm">Nilai TKDN (rata-rata <span id="tkdn"></span>) hanya bisa menjadi petunjuk kasar, karena bahan baku hanyalah salah satu komponennya.</p></div>
+    <div class="sm"><b>Data yang perlu diminta:</b><ul style="padding-left:18px;margin:6px 0 0"><li>Asal bahan baku per obat dari industri farmasi atau GP Farmasi.</li><li>Data registrasi dan sumber bahan baku dari BPOM.</li><li>Data impor bahan baku obat menurut kode HS dari BPS.</li></ul></div>
   </div>
 </div></section>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px}
-.dual{display:grid;gap:18px}
-.dual .row{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:12px;align-items:center}
-.track{height:36px;background:var(--p2);border-radius:6px;overflow:hidden;display:flex}
-.track span{display:block;height:100%;transition:width .9s cubic-bezier(.2,.8,.2,1)}
-.dual .v{font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:28px;text-align:right}
-.cat .row{display:grid;grid-template-columns:9em minmax(0,1fr) 6em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
-.cat .track{height:14px}
-.cat .n{text-align:right;font-variant-numeric:tabular-nums}
-.callout{margin-top:22px;background:var(--imp);color:#1b0806;border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.callout .big{font-size:clamp(44px,5vw,64px)}
-.callout p{margin:0;font-weight:500}
-@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}.callout{grid-template-columns:minmax(0,1fr)}}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.sel{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);min-height:46px}
+.out{font-size:18px}
+.out b.big{font-size:34px;display:block;line-height:1.1;font-weight:800}
+.lst{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lst button{font:inherit;font-size:13.5px;border:1px solid var(--imp);background:none;color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+@media(max-width:800px){.sim{grid-template-columns:minmax(0,1fr)}#tk2c{grid-template-columns:minmax(0,1fr)!important}}
 </style>
-<section class="band" id="impor" style="background:var(--p1)"><div class="wrap">
-  <h2 id="imp-h">Paradoks impor</h2>
-  <p class="mu" style="max-width:70ch;margin-top:10px">Bandingkan porsi impor dalam jumlah unit yang dibeli dengan porsinya dalam rupiah. Status lokal/impor diambil dari kolom status PDN (konsisten dengan huruf ke-3 NIE: L = lokal, I = impor).</p>
-  <div class="two">
-    <div class="dual" id="dual"></div>
-    <div class="cat" id="cat"><h3>Per kategori produk</h3></div>
-  </div>
-  <div class="callout" id="noalt"></div>
-  <div class="two">
-    <div><h3>Ritme pesanan per bulan</h3><p class="sm mu">Nilai pesanan menurut tanggal order. September 2026 baru sampai tanggal 21.</p><div class="fig" id="mo" style="min-height:300px"><svg id="mos"></svg><div class="tip" id="mot"></div></div></div>
-    <div class="cat" id="k3"><h3>Golongan obat</h3></div>
-  </div>
-</div></section>
-
-<style>
-.bars .row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.bars .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bars .track{height:16px;background:transparent}
-.bars .n{text-align:right;font-variant-numeric:tabular-nums}
-.note{border-top:1px solid var(--ln);margin-top:14px;padding-top:12px}
-</style>
-<section class="band" id="pasar"><div class="wrap">
-  <h2 id="pas-h">Siapa memasok, siapa membeli</h2>
-  <div class="two">
-    <div class="bars" id="pens"><h3>15 penyedia terbesar</h3></div>
-    <div class="bars" id="buy"><h3>10 satker pembeli terbesar</h3></div>
-  </div>
-  <p class="sm mu note">Di e-Katalog sektoral, "penyedia" adalah pemegang produk (industri farmasi atau BUMN), bukan PBF. Karena itu BUMN bisa tampil sebagai penyedia produk impor, misalnya vaksin.</p>
-</div></section>
-
-<style>
-.tm{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin-top:22px}
-.tl{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:5px;font-size:11.5px;line-height:1.1;color:#10161a;overflow:hidden}
-.tl b{font-family:"Big Shoulders Display",sans-serif;font-size:clamp(13px,1.6vw,22px)}
-.scale{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mu);margin-top:12px}
-.scale i{display:block;width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--loc),var(--imp))}
-@media(max-width:700px){.tl span{display:none}.tl{font-size:0;padding:3px}.tl b{font-size:12px}}
-</style>
-<section class="band" id="zonasi" style="background:var(--p1)"><div class="wrap">
-  <h2 id="zon-h">Obat yang sama, harga makin mahal ke timur</h2>
-  <p class="mu" style="max-width:72ch;margin-top:10px" id="zon-p"></p>
-  <div class="tm" id="tm" role="img" aria-label="Peta petak provinsi dengan selisih harga zonasi"></div>
-  <div class="scale"><span>+0%</span><i></i><span id="zmax">+20%</span><span>di atas harga zona termurah, rata-rata tertimbang nilai belanja</span></div>
-</div></section>
-
-<style>
-.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
-.flt input[type=search],.flt select{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px}
-.flt input[type=search]{flex:1 1 260px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mu);min-height:44px;cursor:pointer}
-.chk input{width:18px;height:18px;accent-color:var(--imp)}
-.ex{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mu);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--ln);cursor:pointer;white-space:nowrap;user-select:none}
-th.r,td.r{text-align:right}
-th[aria-sort]::after{content:" ↓";color:var(--ink)}th[aria-sort=ascending]::after{content:" ↑"}
-td{padding:8px 6px;border-bottom:1px solid #18292e;font-variant-numeric:tabular-nums}
-#ext tbody tr{cursor:pointer}#ext tbody tr:hover{background:var(--p2)}#ext tbody tr.on{background:#1b3239}
-.rk{display:inline-block;min-width:38px;text-align:center;border-radius:4px;padding:1px 6px;font-weight:600;color:#10161a}
-.pg{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px;color:var(--mu)}
-.btn{background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
-.btn:hover{border-color:var(--mu)}.btn:disabled{opacity:.4;cursor:default}
-.det{position:sticky;top:76px}
-.det h3{font-family:"Big Shoulders Display",sans-serif;font-size:30px;font-weight:800;line-height:1.05;margin-bottom:6px}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.kv div{background:var(--p2);border-radius:8px;padding:8px 10px}
-.kv b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:24px}
-.kv span{font-size:12.5px;color:var(--mu)}
-.mini .row{display:grid;grid-template-columns:minmax(0,1fr) 90px 4.6em;gap:8px;align-items:center;font-size:13.5px;padding:3px 0}
-.mini .track{height:10px}
-@media(max-width:980px){.ex{grid-template-columns:minmax(0,1fr)}.det{position:static}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mu)}.stack td:first-child{display:block;font-weight:600;padding-bottom:4px}.stack td:first-child::before{display:none}.stack td:first-child .sm{font-weight:400}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<section class="band" id="explorer"><div class="wrap">
-  <h2>Explorer zat aktif</h2>
-  <p class="mu" style="max-width:72ch;margin-top:10px">Cari, saring, dan urutkan 1.200-an zat aktif. Pilih satu baris untuk melihat penyedia, tren bulanan, dan sebaran harga per produknya.</p>
-  <div class="flt">
-    <input type="search" id="q" placeholder="Cari zat aktif, mis. insulin, amlodipine" aria-label="Cari zat aktif">
-    <select id="fk" aria-label="Kategori"><option value="">Semua kategori</option></select>
-    <label class="chk"><input type="checkbox" id="f1"> ≤1 produsen lokal</label>
-    <label class="chk"><input type="checkbox" id="f2"> Ada impor</label>
-    <button class="btn" id="fr">Reset</button>
-  </div>
-  <div class="ex">
-    <div>
-      <div class="scroll"><table id="ext" class="stack"><thead><tr>
-        <th data-k="n">Zat aktif</th><th data-k="v" class="r" aria-sort="descending">Nilai</th><th data-k="is" class="r">% impor</th><th data-k="nl" class="r">Prod. lokal</th><th data-k="h" class="r">HHI</th><th data-k="r" class="r">Risiko</th>
-      </tr></thead><tbody></tbody></table></div>
-      <div class="pg"><span id="pgi"></span><button class="btn" id="pp">Sebelumnya</button><button class="btn" id="pn">Berikutnya</button></div>
-    </div>
-    <aside class="panel det" id="det" aria-live="polite"></aside>
-  </div>
-</div></section>
-
-<style>
-.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px}
-.sim .panel h3{font-family:"Big Shoulders Display",sans-serif;font-size:26px;font-weight:800}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.res div{background:var(--p2);border-radius:8px;padding:10px 12px}
-.res b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:clamp(26px,3vw,36px);line-height:1.1}
-.res span{font-size:12.5px;color:var(--mu)}
-.res .hot{background:var(--imp);color:#1b0806}.res .hot span{color:#3d120d}
-input[type=range]{width:100%;accent-color:var(--imp);height:32px}
-.lst{max-height:300px;overflow:auto;border-top:1px solid var(--ln);margin-top:10px}
-.lst div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid #18292e;font-size:13.5px}
-.lst a{cursor:pointer;text-decoration:none;color:var(--ink)}.lst a:hover{color:var(--hi)}
-.sel{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px}
-@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band" id="simulator" style="background:var(--p1)"><div class="wrap">
-  <h2>Simulator kebijakan</h2>
-  <p class="mu" style="max-width:72ch;margin-top:10px">Dua pertanyaan "bagaimana jika" yang dihitung langsung dari data transaksi. Hasilnya indikatif: harga per unit dibandingkan pada zat aktif, kekuatan, dan bentuk sediaan yang sama.</p>
+<section class="sec" id="sim"><div class="wrap">
+  <div class="qh"><span class="tk">Simulasi</span><h2>Bagaimana jika satu industri berhenti memasok?</h2></div>
+  <p class="ans">Pilih satu industri, lalu lihat obat mana yang langsung tidak punya pemasok pengganti di e-Katalog.</p>
   <div class="sim">
-    <div class="panel">
-      <h3>Jika satu penyedia berhenti memasok</h3>
-      <label for="sp" class="sm mu">Pilih penyedia</label>
-      <select id="sp" class="sel"></select>
-      <div class="res" id="spr"></div>
-      <div class="sm mu">Zat aktif yang hanya dipasok penyedia ini (tanpa alternatif di e-Katalog):</div>
-      <div class="lst" id="spl"></div>
-    </div>
-    <div class="panel">
-      <h3>Jika produksi lokal didorong</h3>
-      <label for="s1" class="sm">Substitusi impor yang sudah punya padanan lokal: <b id="s1v"></b></label>
-      <input type="range" id="s1" min="0" max="100" step="5" value="50">
-      <label for="s2" class="sm">Bangun produksi lokal untuk N zat aktif impor terbesar yang belum ada padanannya: <b id="s2v"></b></label>
-      <input type="range" id="s2" min="0" max="25" step="1" value="5">
-      <div class="res" id="ssr"></div>
-      <div class="sm mu">Zat aktif impor terbesar tanpa padanan lokal (kandidat prioritas pengembangan industri):</div>
-      <div class="lst" id="ssl"></div>
-    </div>
+    <div class="card"><label for="sp" class="sm mu">Industri</label><select id="sp" class="sel"></select><p class="sm mu" style="margin-top:10px">Daftar diurutkan dari nilai pasokan terbesar. Mencakup semua jenis produk.</p></div>
+    <div class="card out" id="spo" aria-live="polite"></div>
   </div>
 </div></section>
 
 <style>
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:20px}
-.cols ul{margin:0;padding-left:20px}.cols li{margin-bottom:8px}
-@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.dlg{position:fixed;inset:0;background:#0b1d3366;display:none;align-items:flex-start;justify-content:center;z-index:30;padding:5vh 12px;overflow:auto}
+.dlg.on{display:flex}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;max-width:760px;width:100%;padding:clamp(18px,3vw,30px);position:relative}
+.x{position:absolute;right:14px;top:14px;font:inherit;font-size:22px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.box h3{font-size:clamp(24px,3vw,32px);font-weight:800;padding-right:50px}
+.say{font-size:17.5px;margin:12px 0 16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.facts div{background:var(--card);border-radius:12px;padding:10px 12px}
+.facts b{display:block;font-size:22px;font-weight:800}
+.facts span{font-size:13px;color:var(--mu)}
+.pt{width:100%;border-collapse:collapse;font-size:14px}
+.pt th{text-align:left;color:var(--mu);font-weight:600;font-size:13px;padding:6px 4px;border-bottom:1px solid var(--ln)}
+.pt td{padding:8px 4px;border-bottom:1px solid var(--ln);vertical-align:top}
+.pt .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media(max-width:560px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="band" id="harga"><div class="wrap">
-  <h2 id="dis-h">Harga tunggal nasional, tetapi dibayar berbeda</h2>
-  <p class="mu" style="max-width:72ch;margin-top:10px" id="dis-p"></p>
-  <div class="scroll" style="margin-top:16px"><table class="stack" id="dis"><thead><tr><th>Produk</th><th>Penyedia</th><th class="r">Satker</th><th class="r">Min</th><th class="r">Median</th><th class="r">Maks</th><th class="r">Di atas median</th></tr></thead><tbody></tbody></table></div>
-</div></section>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="box" id="box"></div></div>
 
-<section class="band" id="catatan" style="background:var(--p1);border-top:1px solid var(--ln)"><div class="wrap">
-  <h2>Catatan data dan metode</h2>
-  <div class="cols">
-    <div>
-      <h3>Sumber dan basis</h3>
-      <ul class="sm" id="src"></ul>
-      <h3 style="margin-top:18px">Status pengiriman</h3>
-      <div class="bars sm" id="stt"></div>
-    </div>
-    <div>
-      <h3>Definisi</h3>
-      <ul class="sm">
-        <li><b>Zat aktif</b> dinormalisasi dari kolom spesifikasi: kekuatan dosis dibuang, kombinasi diurutkan (A + B). Nama garam tidak disatukan, jadi beberapa molekul bisa muncul dua kali.</li>
-        <li><b>HHI</b> (Herfindahl) = jumlah kuadrat pangsa nilai tiap penyedia per zat aktif. 1 = satu penyedia menguasai semuanya.</li>
-        <li><b>Skor risiko</b> = 40% × pangsa impor + 35% × HHI + 25% × kelangkaan produsen lokal (0 produsen = 1; 1 = 0,6; 2 = 0,25; ≥3 = 0). Bobot ini usulan awal untuk didiskusikan.</li>
-        <li><b>Padanan lokal</b> untuk simulator = produk lokal dengan zat aktif, kekuatan, dan bentuk sediaan yang sama. Pasangan yang harga unitnya beda lebih dari 20× dianggap beda satuan dan diabaikan.</li>
-        <li><b>Zonasi</b> = rasio harga zona provinsi terhadap zona termurah per produk, untuk 2.776 produk berharga zonasi; rasio di atas 3× dianggap salah input.</li>
-      </ul>
-      <h3 style="margin-top:18px">Belum tercakup</h3>
-      <ul class="sm">
-        <li>Data e-Report PBF (distribusi). NIE yang diekstrak di sini bisa jadi kunci penggabungnya.</li>
-        <li>Kode ATC/DDD dan kapasitas produksi bahan baku obat.</li>
-        <li>Periode 2024–2025; data ini hanya tahun anggaran 2026.</li>
-      </ul>
-    </div>
-  </div>
-</div></section>
+<footer class="sec" style="border:0"><div class="wrap sm mu">
+  <p><b style="color:var(--ink)">Tentang data.</b> Sumber: ekspor e-Purchasing obat 2026 (v6 per 14-09-26), 472.451 baris transaksi dengan tanggal order 8 Okt 2025–21 Sep 2026. Nilai = jumlah unit × harga akhir. "Buatan dalam negeri" dan "impor" mengikuti status PDN di katalog, yang konsisten dengan huruf ke-3 NIE (L = lokal, I = impor). Pesanan DRAFT adalah pesanan yang sudah dibuat tetapi belum dikirim.</p>
+  <p>Satuan "unit" berbeda antarproduk (tablet, vial, botol), jadi perbandingan jumlah unit paling adil untuk obat yang sejenis. Pengelompokan ATC (TK5) adalah pemetaan awal yang perlu diverifikasi.</p>
+</div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
-const rp=v=>{const a=Math.abs(v);return a>=1e12?'Rp'+nf(v/1e12,2)+' T':a>=1e9?'Rp'+nf(v/1e9,a>=1e11?0:1)+' M':a>=1e6?'Rp'+nf(v/1e6,1)+' Jt':'Rp'+nf(v)};
-const pc=(x,d=1)=>nf(x*100,d)+'%';
-const qty=v=>v>=1e9?nf(v/1e9,2)+' miliar':v>=1e6?nf(v/1e6,1)+' juta':nf(v);
-const C={loc:'#e8e1d1',imp:'#ff5847',na:'#55686c',mid:'#ffa08f'};
+const rp=v=>{const a=Math.abs(v);return a>=1e12?'Rp'+nf(v/1e12,a>=1e13?0:1)+' triliun':a>=1e9?'Rp'+nf(v/1e9,a>=1e11?0:1)+' miliar':a>=1e6?'Rp'+nf(v/1e6,1)+' juta':'Rp'+nf(v)};
+const rps=v=>{const a=Math.abs(v);return a>=1e12?'Rp'+nf(v/1e12,1)+' T':a>=1e9?'Rp'+nf(v/1e9,a>=1e11?0:1)+' M':a>=1e6?'Rp'+nf(v/1e6,1)+' jt':'Rp'+nf(v)};
+const un=v=>v>=1e9?nf(v/1e9,1)+' miliar':v>=1e6?nf(v/1e6,1)+' juta':v>=1e3?nf(v/1e3,0)+' ribu':nf(v);
+const pc=(x,d=0)=>nf(x*100,d)+'%';
+const ATC={A02:'Obat asam lambung',A10:'Obat diabetes',B02:'Faktor pembekuan darah',B03:'Obat anemia',B05:'Cairan infus & pengganti darah',C01:'Obat jantung',C08:'Obat hipertensi (penyekat kalsium)',G03:'Hormon & kontrasepsi',G04:'Obat urologi',H02:'Kortikosteroid',J01:'Antibiotik',J04:'Obat TB',J05:'Obat antivirus (HIV)',J06:'Imunoglobulin',L01:'Obat kanker',L02:'Terapi hormon kanker',L04:'Imunosupresan',M01:'Antiinflamasi & antinyeri sendi',N01:'Anestesi',N02:'Pereda nyeri',N05:'Obat jiwa (antipsikotik)',P02:'Obat cacing',R03:'Obat asma & PPOK',R05:'Obat batuk'};
+let D,S,M,PN,by='v';
+const st={cat:'Obat',sc:'all'};
+const list=()=>M.map((m,i)=>({...m,id:i})).filter(m=>!st.cat||m.k===st.cat);
+
+function hero(){
+  const L=list(),v=L.reduce((a,m)=>a+m.v,0),i=L.reduce((a,m)=>a+m.i,0),q=L.reduce((a,m)=>a+m.q,0),iq=L.reduce((a,m)=>a+(m.iq||0),0);
+  const lq=1-iq/q,lv=1-i/v;
+  $('#h1').textContent=lq>.95?'Hampir semua obat yang kita beli sudah buatan dalam negeri, tetapi '+pc(i/v)+' uangnya masih untuk produk impor':pc(lv)+' belanja '+(st.cat||'produk').toLowerCase()+' sudah untuk produk dalam negeri';
+  $('#lede').textContent='Dari sisi jumlah unit, '+pc(lq,lq>.99?1:0)+' '+(st.cat==='Vaksin'?'vaksin':'obat')+' yang dibeli lewat e-Katalog 2026 dibuat di Indonesia. Tetapi produk impor umumnya mahal (vaksin, insulin, obat kanker, faktor pembekuan), sehingga porsinya dalam rupiah jauh lebih besar.';
+  $('#kpis').innerHTML=[[rp(v),'total belanja lewat e-Katalog'],[pc(lq,lq>.99?1:0),'unit yang dibeli adalah buatan dalam negeri'],[pc(i/v),'uang belanja untuk produk impor ('+rps(i)+')'],[nf(L.length),'jenis zat aktif yang dibeli']].map(([b,s])=>'<div class="kpi"><b>'+esc(b)+'</b><span>'+esc(s)+'</span></div>').join('');
+  const ex=['Insulin','Amlodipine','Albumin','Paracetamol'];
+  $('#chips').innerHTML='<span>Coba:</span>'+ex.map(e=>'<button data-q="'+e+'">'+e+'</button>').join('');
+}
+function top20(){return list().sort((a,b)=>by==='v'?b.v-a.v:b.q-a.q).slice(0,20)}
+function tk1(){
+  const T=top20(),mx=by==='v'?T[0].v:T[0].q;
+  $('#top').innerHTML=T.map((m,k)=>{const tot=by==='v'?m.v:m.q,im=by==='v'?m.i:(m.iq||0),w=tot/mx;
+    return '<div class="rk" data-i="'+m.id+'" role="button" tabindex="0"><span class="n">'+(k+1)+'</span><span class="nm" title="'+esc(m.n)+'">'+esc(m.n)+'</span><span class="tr"><span style="width:'+(w*(1-im/tot)*100).toFixed(2)+'%;background:var(--loc)"></span><span style="width:'+(w*im/tot*100).toFixed(2)+'%;background:var(--imp)"></span></span><span class="v">'+esc(by==='v'?rps(tot):un(tot)+' unit')+'</span></div>'}).join('');
+  const full=T.filter(m=>m.i/m.v>.99),tv=T.reduce((a,m)=>a+m.v,0),ti=T.reduce((a,m)=>a+m.i,0);
+  $('#a1').innerHTML=by==='v'
+    ?'20 '+(st.cat==='Vaksin'?'vaksin':'obat')+' dengan belanja terbesar menyerap <b>'+esc(rp(tv))+'</b>. Sebanyak <span class="I">'+pc(ti/tv)+'</span> dari nilai itu untuk produk impor, dan <b>'+full.length+' di antaranya sepenuhnya impor</b>'+(full.length?': '+esc(full.slice(0,4).map(m=>m.n).join(', '))+(full.length>4?', dan lainnya':''):'')+'.'
+    :'Jika diurutkan berdasarkan jumlah unit, daftarnya berubah total: obat sehari-hari seperti '+esc(T.slice(0,3).map(m=>m.n).join(', '))+'. <b>'+T.filter(m=>(m.iq||0)/m.q<.01).length+' dari 20</b> sudah hampir seluruhnya buatan dalam negeri.';
+}
+function tk3(){
+  const T=top20(),A=T.filter(m=>m.nl>2),W=T.filter(m=>m.nl>=1&&m.nl<=2),X=T.filter(m=>m.nl===0);
+  const sh=(c,t,s,arr)=>'<div class="sh '+c+'"><h3>'+t+'</h3><div class="mu sm">'+s+'</div><div class="big">'+arr.length+'</div><ul>'+arr.map(m=>'<li><button data-i="'+m.id+'">'+esc(m.n.length>34?m.n.slice(0,33)+'…':m.n)+'</button></li>').join('')+'</ul></div>';
+  $('#shelf').innerHTML=sh('a','Aman','lebih dari 2 industri dalam negeri',A)+sh('w','Perlu diwaspadai','hanya 1–2 industri dalam negeri',W)+sh('d','Bergantung impor','belum ada industri dalam negeri',X);
+  $('#a3').innerHTML='Dari 20 '+(st.cat==='Vaksin'?'vaksin':'obat')+' teratas, <b>'+A.length+'</b> dibuat oleh lebih dari 2 industri dalam negeri. Sisanya rawan: <b>'+W.length+'</b> hanya punya 1–2 pembuat, dan <b class="I">'+X.length+'</b> belum punya pembuat dalam negeri sama sekali.';
+}
+function tk5(){
+  const L=M.filter(m=>m.a&&(!st.cat||m.k===st.cat));
+  if(!L.length){$('#atc').innerHTML='<p class="mu">Pengelompokan ATC baru tersedia untuk kategori obat. Pilih "Obat saja" atau "Semua produk".</p>';$('#a5').textContent='';$('#a5n').textContent='';return}
+  const G={};L.forEach(m=>{const g=G[m.a]||(G[m.a]={v:0,i:0,n:[]});g.v+=m.v;g.i+=m.i;g.n.push(m.n)});
+  const R=Object.entries(G).sort((a,b)=>b[1].v-a[1].v),mx=R[0][1].v,tot=L.reduce((a,m)=>a+m.v,0);
+  $('#atc').innerHTML='<div class="key"><span><i style="background:var(--loc)"></i>Dalam negeri</span><span><i style="background:var(--imp)"></i>Impor</span></div>'+R.map(([c,g])=>'<div class="rk" title="'+esc(g.n.join(', '))+'"><span class="nm">'+esc(ATC[c]||c)+' <span class="mu sm">'+c+'</span></span><span class="tr"><span style="width:'+((g.v-g.i)/mx*100).toFixed(2)+'%;background:var(--loc)"></span><span style="width:'+(g.i/mx*100).toFixed(2)+'%;background:var(--imp)"></span></span><span class="v">'+esc(rps(g.v))+'</span></div>').join('');
+  const hi=R.filter(([c,g])=>g.i/g.v>.9&&g.v>5e10).map(([c])=>ATC[c]||c);
+  $('#a5').innerHTML='<b>'+esc(ATC[R[0][0]])+'</b> menyerap anggaran terbesar ('+esc(rp(R[0][1].v))+'). Kelompok yang hampir seluruhnya impor: <span class="I">'+esc(hi.join(', '))+'</span>.';
+  const all=M.filter(m=>m.k==='Obat').reduce((a,m)=>a+m.v,0);
+  $('#a5n').textContent='Mencakup '+L.length+' zat aktif dengan belanja terbesar ('+pc(tot/all)+' dari belanja obat). Arahkan kursor ke batang untuk melihat obat di dalamnya. Pengelompokan ini pemetaan awal dan perlu diverifikasi dengan WHO ATC Index.';
+}
+const TL=[['ACEH','Aceh',0,0],['SUMATERA UTARA','Sumut',1,0],['RIAU','Riau',2,0],['KEPULAUAN RIAU','Kepri',3,0],['KALIMANTAN BARAT','Kalbar',5,0],['KALIMANTAN UTARA','Kaltara',7,0],['SULAWESI UTARA','Sulut',10,0],['MALUKU UTARA','Malut',12,0],['SUMATERA BARAT','Sumbar',1,1],['JAMBI','Jambi',2,1],['KEPULAUAN BANGKA BELITUNG','Babel',3,1],['KALIMANTAN TENGAH','Kalteng',6,1],['KALIMANTAN TIMUR','Kaltim',7,1],['SULAWESI TENGAH','Sulteng',9,1],['GORONTALO','Gorontalo',10,1],['PAPUA BARAT DAYA','PBD',12,1],['PAPUA BARAT','Pabar',13,1],['PAPUA','Papua',15,1],['BENGKULU','Bengkulu',1,2],['SUMATERA SELATAN','Sumsel',2,2],['KALIMANTAN SELATAN','Kalsel',6,2],['SULAWESI BARAT','Sulbar',8,2],['SULAWESI SELATAN','Sulsel',9,2],['SULAWESI TENGGARA','Sultra',10,2],['MALUKU','Maluku',12,2],['PAPUA TENGAH','Pateng',14,2],['PAPUA PEGUNUNGAN','Papeg',15,2],['LAMPUNG','Lampung',2,3],['BANTEN','Banten',3,3],['DKI JAKARTA','DKI',4,3],['JAWA BARAT','Jabar',5,3],['JAWA TENGAH','Jateng',6,3],['JAWA TIMUR','Jatim',7,3],['BALI','Bali',8,3],['NUSA TENGGARA BARAT','NTB',9,3],['NUSA TENGGARA TIMUR','NTT',10,3],['PAPUA SELATAN','Pasel',15,3],['DAERAH ISTIMEWA YOGYAKARTA','DIY',6,4]];
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return 'rgb('+A.map((x,i)=>Math.round(x+(B[i]-x)*t)).join(',')+')'};
-const rc=r=>mix(C.loc,C.imp,Math.min(1,Math.max(0,(r-15)/55)));
-const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-const ml=m=>MON[+m.slice(5)-1]+' '+m.slice(2,4);
-let D,S,M,sc='all',sel=null,anim=true;
-const st={q:'',k:'',f1:false,f2:false,sort:'v',dir:-1,page:0};
-
-/* ---------- hero ---------- */
-let pts=[];
-function rail(){
-  const K=S.kpi,imp=K.imp/K.nilai,impq=K.imp_qty/(K.imp_qty+K.loc_qty);
-  const noloc=M.filter(m=>m.nl===0).reduce((a,m)=>a+m.i,0)/K.imp;
-  const top=[...M].sort((a,b)=>b.v-a.v).slice(0,200),thin=top.filter(m=>m.nl<=1).length;
-  $('#h1').textContent='Impor hanya '+pc(impq)+' dari volume obat, tetapi '+pc(imp,0)+' dari nilai belanja';
-  $('#lede').textContent='Belanja '+rp(K.nilai)+' lewat e-Purchasing 2026 menunjukkan kemandirian yang timpang: obat murah bervolume besar sudah lokal, sementara obat bernilai tinggi (vaksin, biologis, insulin, obat TB-RO dan HIV) masih impor. Setiap titik pada radar adalah satu zat aktif. Ke kanan berarti pasokannya makin terkonsentrasi, ke atas berarti makin bergantung impor, dan ukurannya menunjukkan nilai belanja.';
-  $('#rail').innerHTML=[
-    ['',rp(K.nilai),nf(K.orders)+' pesanan · '+nf(K.satker)+' satker · '+nf(K.molecules)+' zat aktif'],
-    ['r',pc(imp,0),'nilai belanja untuk produk impor ('+rp(K.imp)+')'],
-    ['r',pc(noloc,0),'nilai impor ada di zat aktif yang belum punya satu pun produsen lokal di e-Katalog'],
-    ['',thin+' / 200','zat aktif terbesar hanya punya 0–1 produsen lokal'],
-    ['',pc(K.tkdn/100),'rata-rata TKDN tertimbang nilai, untuk produk ber-TKDN']
-  ].map(([c,b,s])=>'<div class="kp '+c+'"><div class="big">'+esc(b)+'</div><span class="sm mu">'+esc(s)+'</span></div>').join('');
-}
-const cv=$('#mxc'),tip=$('#mxt');let mxW=0,mxH=0,mxIn=0,mxPad={l:56,r:18,t:18,b:46};
-function layout(){
-  const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;
-  cv.width=W*dpr;cv.height=H*dpr;cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);mxW=W;mxH=H;
-  const small=W<520;mxPad={l:small?44:56,r:14,t:16,b:small?40:46};
-  const maxV=Math.max(...M.map(m=>m.v)),R=small?18:28,ins=R*.75,pw=W-mxPad.l-mxPad.r-2*ins,ph=H-mxPad.t-mxPad.b-2*ins;mxIn=ins;
-  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647-.5;
-  pts=M.map((m,i)=>{const is=m.i/m.v;return{i,m,x:mxPad.l+ins+pw*Math.min(1,m.h+rnd()*.035*(m.h>.97?1.6:1)),y:mxPad.t+ins+ph*(1-Math.min(1,Math.max(0,is+rnd()*.04*(is<.02||is>.98?1.4:.6)))),r:Math.max(1.6,R*Math.sqrt(m.v/maxV)),c:rc(m.r)}}).sort((a,b)=>b.r-a.r);
-}
-function drawMx(t=1){
-  const g=cv.getContext('2d'),W=mxW,H=mxH,P=mxPad;g.clearRect(0,0,W,H);
-  g.strokeStyle='#22363d';g.lineWidth=1;g.font='13px Inter,sans-serif';g.fillStyle='#93a7aa';
-  const I=mxIn;for(let k=0;k<=4;k++){const x=P.l+I+(W-P.l-P.r-2*I)*k/4,y=P.t+I+(H-P.t-P.b-2*I)*k/4;
-    g.beginPath();g.moveTo(x,P.t);g.lineTo(x,H-P.b);g.stroke();g.beginPath();g.moveTo(P.l,y);g.lineTo(W-P.r,y);g.stroke();
-    g.textAlign='center';if(W>=520||k%2==0)g.fillText(nf(k/4,2),x,H-P.b+18);g.textAlign='right';g.fillText((100-k*25)+'%',P.l-8,y+4)}
-  g.textAlign='left';g.fillStyle='#cfdbda';g.fillText('Konsentrasi penyedia (HHI) →',P.l,H-8);
-  if(W>=520){g.save();g.translate(14,P.t+(H-P.t-P.b)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('Pangsa nilai impor ↑',0,0);g.restore()}else{g.fillText('↑ Pangsa nilai impor',P.l,P.t+4)}
-  const cx=P.l+(W-P.l-P.r)*.1,cy=H-P.b,e=t<1?1-Math.pow(1-t,3):1;
-  for(const p of pts){const x=cx+(p.x-cx)*e,y=cy+(p.y-cy)*e;g.globalAlpha=.78;g.fillStyle=p.c;g.beginPath();g.arc(x,y,p.r*(.4+.6*e),0,7);g.fill();
-    if(sel===p.i){g.globalAlpha=1;g.strokeStyle='#7fd3e0';g.lineWidth=2.5;g.stroke()}}
-  g.globalAlpha=1;if(t<1)return;
-  const boxes=[],lab=[...pts].sort((a,b)=>b.m.v*b.m.r-a.m.v*a.m.r).slice(0,W<520?4:9);g.font='600 13px Inter,sans-serif';
-  for(const p of lab){let s=p.m.n.length>26?p.m.n.slice(0,25)+'…':p.m.n;const w=g.measureText(s).width;let x=p.x+p.r+6,y=p.y+4;if(x+w>W-P.r){x=p.x-p.r-6-w}
-    const b=[x-2,y-12,w+4,16];if(boxes.some(o=>b[0]<o[0]+o[2]&&o[0]<b[0]+b[2]&&b[1]<o[1]+o[3]&&o[1]<b[1]+b[3]))continue;boxes.push(b);
-    g.lineWidth=4;g.strokeStyle='#0a1417';g.strokeText(s,x,y);g.fillStyle='#eef3f1';g.fillText(s,x,y)}
-}
-function runMx(){layout();if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){drawMx(1);return}anim=false;const t0=performance.now();const f=n=>{const t=Math.min(1,(n-t0)/1500);drawMx(t);if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-const mxRo=new ResizeObserver(()=>{if(M){layout();drawMx(1)}});mxRo.observe($('#mx'));
-function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const p of pts){const d=Math.hypot(p.x-x,p.y-y);if(d<p.r+5&&d<bd){bd=d;best=p}}return{best,x,y}}
-cv.addEventListener('mousemove',e=>{if(!M)return;const{best,x,y}=hit(e);cv.style.cursor=best?'pointer':'default';if(!best){tip.style.display='none';return}const m=best.m;
-  tip.innerHTML='<b>'+esc(m.n)+'</b><br>'+esc(rp(m.v))+' · impor '+esc(pc(m.i/m.v,0))+'<br>'+esc(m.np)+' penyedia ('+esc(m.nl)+' lokal) · HHI '+esc(nf(m.h,2))+'<br>Skor risiko '+esc(nf(m.r,0));
-  tip.style.display='block';const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.min(mxW-tw-6,x+14)+'px';tip.style.top=(y+th+16>mxH?y-th-12:y+14)+'px'});
-cv.addEventListener('mouseleave',()=>tip.style.display='none');
-cv.addEventListener('click',e=>{const{best}=hit(e);if(best){openMol(best.i,true)}});
-
-/* ---------- impor ---------- */
-function rowBar(parts){return '<div class="track">'+parts.map(([w,c])=>'<span style="width:'+(w*100).toFixed(2)+'%;background:'+c+'"></span>').join('')+'</div>'}
-function impor(){
-  const K=S.kpi,tq=K.imp_qty+K.loc_qty;
-  $('#dual').innerHTML='<h3>Porsi impor</h3>'+[['Volume',K.imp_qty/tq,'unit dibeli: '+qty(tq)],['Nilai',K.imp/K.nilai,'rupiah: '+rp(K.nilai)]].map(([l,v,s])=>
-    '<div class="row"><div><b>'+l+'</b><div class="sm mu">'+esc(s)+'</div></div>'+rowBar([[v,C.imp],[1-v,C.loc]])+'<div class="v imp">'+pc(v,v<.05?1:0)+'</div></div>').join('')+
-    '<p class="sm mu">Merah = impor, gading = lokal. Impor terkonsentrasi di produk berharga satuan tinggi: vaksin, albumin, insulin, faktor pembekuan, onkologi.</p>';
-  const cats=[...S.cats].sort((a,b)=>(b[1]+b[2]+b[3])-(a[1]+a[2]+a[3]));
-  $('#cat').innerHTML='<h3>Per kategori produk</h3>'+cats.map(([k,l,i,n])=>{const t=l+i+n;return '<div class="row"><div>'+esc(k)+'</div>'+rowBar([[i/t,C.imp],[l/t,C.loc],[n/t,C.na]])+'<div class="n">'+esc(rp(t))+'</div></div>'}).join('')+'<p class="sm mu" style="margin-top:8px">Abu-abu = status PDN tidak tercatat.</p>';
-  $('#k3').innerHTML='<h3>Golongan obat</h3>'+S.k3.slice(0,8).map(([k,v,i])=>'<div class="row"><div>'+esc(k)+'</div>'+rowBar([[i/v,C.imp],[1-i/v,C.loc]])+'<div class="n">'+esc(rp(v))+'</div></div>').join('');
-  const noloc=M.filter(m=>m.nl===0),nv=noloc.reduce((a,m)=>a+m.i,0);
-  $('#noalt').innerHTML='<div class="big">'+pc(nv/K.imp,0)+'</div><p>dari nilai impor ('+esc(rp(nv))+') dibelanjakan untuk '+nf(noloc.filter(m=>m.i>0).length)+' zat aktif yang sama sekali belum punya produsen lokal di e-Katalog. Artinya, preferensi produk lokal saja tidak cukup; yang dibutuhkan adalah membangun kapasitas produksi untuk molekul-molekul ini.</p>';
-  $('#imp-h').textContent='Kemandirian tinggi di volume, rendah di nilai';
-  drawMo();
-}
-const mos=$('#mos'),mot=$('#mot');
-function drawMo(){if(!S)return;const W=mos.clientWidth,H=mos.clientHeight,P={l:52,r:8,t:12,b:28},mo=S.monthly,mx=Math.max(...mo.map(r=>r[1]+r[2]+r[3]));
-  const st=mx>2e12?1e12:mx>4e11?2e11:1e11,top=Math.ceil(mx/st)*st,bw=(W-P.l-P.r)/mo.length,y=v=>P.t+(H-P.t-P.b)*(1-v/top);let h='';
-  for(let v=0;v<=top;v+=st)h+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#22363d"/><text x="'+(P.l-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+(v>=1e12?nf(v/1e12,1)+' T':nf(v/1e9)+' M')+'</text>';
-  mo.forEach(([m,l,i,n],k)=>{const x=P.l+k*bw+bw*.15,w=bw*.7;let b=0;[[l,C.loc],[n,C.na],[i,C.imp]].forEach(([v,c])=>{if(v>0)h+='<rect data-k="'+k+'" x="'+x+'" width="'+w+'" y="'+y(b+v)+'" height="'+(y(b)-y(b+v))+'" fill="'+c+'"/>';b+=v});
-    if(W>=520||k%2==0)h+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+ml(m)+'</text>'});
-  mos.innerHTML=h}
-const moRo=new ResizeObserver(drawMo);moRo.observe($('#mo'));
-mos.addEventListener('mousemove',e=>{const k=e.target.dataset?.k;if(k==null){mot.style.display='none';return}const[m,l,i,n]=S.monthly[k],r=$('#mo').getBoundingClientRect();
-  mot.innerHTML='<b>'+ml(m)+'</b><br>Total '+esc(rp(l+i+n))+'<br><span class="imp">Impor '+esc(rp(i))+'</span><br><span class="loc">Lokal '+esc(rp(l))+'</span>';mot.style.display='block';mot.style.left=Math.min(r.width-180,e.clientX-r.left+12)+'px';mot.style.top=(e.clientY-r.top-70)+'px'});
-mos.addEventListener('mouseleave',()=>mot.style.display='none');
-
-/* ---------- pasar ---------- */
-function pasar(){
-  const P=S.pens.slice(0,15),mx=P[0].v;
-  $('#pens').innerHTML='<h3>15 penyedia terbesar</h3>'+P.map(p=>'<div class="row"><div class="nm" title="'+esc(p.n)+'">'+esc(p.n)+'</div>'+rowBar([[p.im/mx,C.imp],[p.o/mx,C.loc],[(p.v-p.o-p.im)/mx,C.na]])+'<div class="n">'+esc(rp(p.v))+'</div></div>').join('');
-  const B=S.buyers.slice(0,10),bm=B[0][2];
-  $('#buy').innerHTML='<h3>10 satker pembeli terbesar</h3>'+B.map(([n,k,v,i])=>'<div class="row"><div class="nm" title="'+esc(n)+'">'+esc(n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))+'</div>'+rowBar([[i/bm,C.imp],[(v-i)/bm,C.loc]])+'<div class="n">'+esc(rp(v))+'</div></div>').join('')+
-    '<p class="sm mu" style="margin-top:8px">10 satker ini menyerap '+pc(S.top10share,0)+' dari total nilai. Belanja pusat (Ditjen Farmalkes) mendominasi, terutama vaksin dan obat program.</p>';
-  const top3=S.pens.slice(0,3).reduce((a,p)=>a+p.v,0)/S.kpi.nilai;
-  $('#pas-h').textContent='Tiga penyedia memegang '+pc(top3,0)+' nilai pesanan';
-}
-
-/* ---------- zonasi ---------- */
-const TL=[['ACEH','Aceh',0,0],['SUMATERA UTARA','Sumut',1,0],['RIAU','Riau',2,0],['KEPULAUAN RIAU','Kepri',3,0],['KALIMANTAN BARAT','Kalbar',5,0],['KALIMANTAN UTARA','Kaltara',7,0],['SULAWESI UTARA','Sulut',10,0],['MALUKU UTARA','Malut',12,0],
-['SUMATERA BARAT','Sumbar',1,1],['JAMBI','Jambi',2,1],['KEPULAUAN BANGKA BELITUNG','Babel',3,1],['KALIMANTAN TENGAH','Kalteng',6,1],['KALIMANTAN TIMUR','Kaltim',7,1],['SULAWESI TENGAH','Sulteng',9,1],['GORONTALO','Gorontalo',10,1],['PAPUA BARAT DAYA','PBD',12,1],['PAPUA BARAT','Pabar',13,1],['PAPUA','Papua',15,1],
-['BENGKULU','Bengkulu',1,2],['SUMATERA SELATAN','Sumsel',2,2],['KALIMANTAN SELATAN','Kalsel',6,2],['SULAWESI BARAT','Sulbar',8,2],['SULAWESI SELATAN','Sulsel',9,2],['SULAWESI TENGGARA','Sultra',10,2],['MALUKU','Maluku',12,2],['PAPUA TENGAH','Pateng',14,2],['PAPUA PEGUNUNGAN','Papeg',15,2],
-['LAMPUNG','Lampung',2,3],['BANTEN','Banten',3,3],['DKI JAKARTA','DKI',4,3],['JAWA BARAT','Jabar',5,3],['JAWA TENGAH','Jateng',6,3],['JAWA TIMUR','Jatim',7,3],['BALI','Bali',8,3],['NUSA TENGGARA BARAT','NTB',9,3],['NUSA TENGGARA TIMUR','NTT',10,3],['PAPUA SELATAN','Pasel',15,3],
-['DAERAH ISTIMEWA YOGYAKARTA','DIY',6,4]];
-function zon(){
+function tk4(){
   const Z=D.zonasi,mx=Math.max(...TL.map(t=>Z[t[0]]?.[0]||0));
-  $('#tm').innerHTML=TL.map(([k,n,c,r])=>{const v=Z[k]?.[0]??null,bg=v==null?'#22363d':mix(C.loc,C.imp,v/mx);return '<div class="tl" style="grid-column:'+(c+1)+';grid-row:'+(r+1)+';background:'+bg+'" title="'+esc(k)+': +'+esc(nf(v??0,1))+'%"><span>'+esc(n)+'</span><b>+'+esc(nf(v??0,0))+'%</b></div>'}).join('');
+  $('#tm').innerHTML=TL.map(([k,n,c,r])=>{const v=Z[k]?.[0]??0;return '<div class="tl" style="grid-column:'+(c+1)+';grid-row:'+(r+1)+';background:'+mix('#e6f3fb','#ff7a1a',v/mx)+'" title="'+esc(k)+': +'+nf(v,1)+'%"><span>'+esc(n)+'</span><b>+'+nf(v,0)+'%</b></div>'}).join('');
   $('#zmax').textContent='+'+nf(mx,0)+'%';
-  $('#zon-p').textContent='Untuk '+nf(D.meta.zonasiProducts)+' produk yang memakai harga zonasi, harga di Papua rata-rata sekitar '+nf(Z['PAPUA TENGAH'][0],0)+'% di atas zona termurah (Jawa, Bali, Lampung). Ini harga yang ditetapkan di katalog, bukan harga yang dibayar per transaksi.';
+  $('#a4').innerHTML='Tidak. Untuk '+nf(D.meta.zonasiProducts)+' produk yang memakai harga zonasi, obat yang sama di <b>Papua sekitar '+nf(Z['PAPUA TENGAH'][0],0)+'% lebih mahal</b> dibandingkan di Jawa. NTT dan Maluku sekitar '+nf(Z['MALUKU'][0],0)+'% lebih mahal, Kalimantan dan Sulawesi 8–11%.';
 }
-
-/* ---------- explorer ---------- */
-function rows(){const q=st.q.toLowerCase();let r=M.map((m,i)=>({...m,id:i,is:m.i/m.v})).filter(m=>(!q||m.n.toLowerCase().includes(q))&&(!st.k||m.k===st.k)&&(!st.f1||m.nl<=1)&&(!st.f2||m.i>0));
-  const k=st.sort;r.sort((a,b)=>typeof a[k]==='string'?st.dir*a[k].localeCompare(b[k]):st.dir*((a[k]??-1)-(b[k]??-1)));return r}
-function table(){const r=rows(),N=25,pgs=Math.max(1,Math.ceil(r.length/N));st.page=Math.min(st.page,pgs-1);
-  $('#ext tbody').innerHTML=r.slice(st.page*N,st.page*N+N).map(m=>'<tr data-i="'+m.id+'" class="'+(sel===m.id?'on':'')+'"><td data-l="Zat aktif">'+esc(m.n)+'<div class="sm mu">'+esc(m.k)+'</div></td><td class="r nw" data-l="Nilai">'+esc(rp(m.v))+'</td><td class="r" data-l="% impor">'+(m.i?'<span class="imp">'+pc(m.is,0)+'</span>':'0%')+'</td><td class="r" data-l="Prod. lokal">'+m.nl+' / '+m.np+'</td><td class="r" data-l="HHI">'+nf(m.h,2)+'</td><td class="r" data-l="Risiko"><span class="rk" style="background:'+rc(m.r)+'">'+nf(m.r,0)+'</span></td></tr>').join('')||'<tr><td colspan="6" class="mu">Tidak ada zat aktif yang cocok dengan filter ini.</td></tr>';
-  $('#pgi').textContent=nf(r.length)+' zat aktif · hal. '+(st.page+1)+'/'+pgs;$('#pp').disabled=st.page===0;$('#pn').disabled=st.page>=pgs-1;
-  document.querySelectorAll('#ext th').forEach(th=>{if(th.dataset.k===st.sort)th.setAttribute('aria-sort',st.dir<0?'descending':'ascending');else th.removeAttribute('aria-sort')})}
-function spark(mo){const mx=Math.max(...mo,1),w=100/mo.length;return '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:56px;display:block">'+mo.map((v,k)=>'<rect x="'+(k*w+w*.12)+'" width="'+(w*.76)+'" y="'+(40-38*v/mx)+'" height="'+(38*v/mx)+'" fill="#7fd3e0"/>').join('')+'</svg><div class="sm mu" style="display:flex;justify-content:space-between"><span>'+ml(D.meta.months[0])+'</span><span>'+ml(D.meta.months.at(-1))+'</span></div>'}
-function detail(){const el=$('#det');if(sel==null||!M[sel]){el.innerHTML='<p class="mu">Pilih zat aktif di tabel atau klik titik di radar.</p>';return}
-  const m=M[sel],pm=m.pe[0]?.[1]||1,PN=D.meta.pens;
-  el.innerHTML='<div class="sm mu">'+esc(m.k)+' · '+esc(m.k3)+'</div><h3>'+esc(m.n)+'</h3>'+
-  '<div class="kv"><div><b>'+esc(rp(m.v))+'</b><span>nilai pesanan</span></div><div><b class="'+(m.i?'imp':'')+'">'+pc(m.i/m.v,0)+'</b><span>pangsa impor</span></div><div><b style="color:'+rc(m.r)+'">'+nf(m.r,0)+'</b><span>skor risiko (0–100)</span></div>'+
-  '<div><b>'+m.nl+' / '+m.np+'</b><span>penyedia lokal / total</span></div><div><b>'+nf(m.s)+'</b><span>satker pembeli</span></div><div><b>'+(m.t==null?'–':nf(m.t,1)+'%')+'</b><span>TKDN tertimbang</span></div></div>'+
-  '<h3 style="font-size:15px">Penyedia</h3><div class="mini">'+m.pe.map(([p,v,l,i])=>'<div class="row"><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(PN[p])+'">'+esc(PN[p])+'</div>'+rowBar([[v/pm,i&&!l?C.imp:l&&!i?C.loc:C.mid]])+'<div class="r sm">'+esc(rp(v))+'</div></div>').join('')+'</div>'+
-  '<h3 style="font-size:15px;margin-top:14px">Nilai per bulan</h3>'+spark(m.mo)+
-  '<h3 style="font-size:15px;margin-top:14px">Produk dan harga per unit</h3><div class="scroll"><table><thead><tr><th>Produk</th><th class="r">Min</th><th class="r">Median</th><th class="r">Maks</th></tr></thead><tbody>'+
-  m.pr.map(p=>'<tr><td><span class="'+(p[2]==='IMPORT'?'imp':'loc')+'">●</span> '+esc(p[0])+'<div class="sm mu">'+esc(PN[p[1]])+(p[3]?' · NIE '+esc(p[3]):'')+' · '+nf(p[7])+' satker'+(p[10]?' · harga zonasi':'')+'</div></td><td class="r nw">'+nf(p[4])+'</td><td class="r nw">'+nf(p[5])+'</td><td class="r nw">'+nf(p[6])+'</td></tr>').join('')+'</tbody></table></div>'}
-function openMol(i,scroll){sel=i;st.q='';$('#q').value='';const r=rows(),ix=r.findIndex(m=>m.id===i);if(ix>=0)st.page=Math.floor(ix/25);table();detail();drawMx(1);if(scroll)$('#explorer').scrollIntoView()}
-$('#ext thead').addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;st.dir=st.sort===k?-st.dir:(k==='n'?1:-1);st.sort=k;st.page=0;table()});
-$('#ext tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;sel=+tr.dataset.i;table();detail();drawMx(1)});
-$('#q').addEventListener('input',e=>{st.q=e.target.value;st.page=0;table()});
-$('#fk').addEventListener('change',e=>{st.k=e.target.value;st.page=0;table()});
-$('#f1').addEventListener('change',e=>{st.f1=e.target.checked;st.page=0;table()});
-$('#f2').addEventListener('change',e=>{st.f2=e.target.checked;st.page=0;table()});
-$('#fr').addEventListener('click',()=>{Object.assign(st,{q:'',k:'',f1:false,f2:false,sort:'v',dir:-1,page:0});$('#q').value='';$('#fk').value='';$('#f1').checked=$('#f2').checked=false;table()});
-$('#pp').addEventListener('click',()=>{st.page--;table()});$('#pn').addEventListener('click',()=>{st.page++;table()});
-
-/* ---------- simulator ---------- */
-function lst(arr){return arr.length?arr.map(([i,txt])=>'<div><a data-i="'+i+'">'+esc(M[i].n)+'</a><span class="mu nw">'+esc(txt)+'</span></div>').join(''):'<div class="mu">Tidak ada.</div>'}
-function simP(){const p=S.pens.find(x=>x.i===+$('#sp').value)||S.pens[0];
-  $('#spr').innerHTML='<div><b>'+esc(rp(p.v))+'</b><span>nilai pasokan · '+nf(p.nm)+' zat aktif</span></div><div class="hot"><b>'+nf(p.so.length)+'</b><span>zat aktif tanpa penyedia lain</span></div><div class="hot"><b>'+esc(rp(p.vs))+'</b><span>belanja yang kehilangan pemasok</span></div><div><b>'+nf(p.ss)+'</b><span>satker terdampak langsung</span></div>'+
-   (p.sl.length?'<div style="grid-column:1/-1"><b>'+nf(p.sl.length)+'</b><span>zat aktif lain yang tinggal punya pemasok impor jika penyedia ini berhenti: '+esc(p.sl.slice(0,4).map(i=>M[i].n).join(', '))+(p.sl.length>4?', …':'')+'</span></div>':'');
-  $('#spl').innerHTML=lst(p.so.map(i=>[i,rp(M[i].v)]))}
-function simS(){const a=+$('#s1').value/100,n=+$('#s2').value,K=S.kpi;
-  let iv=0,dc=0;for(const r of S.sub){iv+=r[3];dc+=r[3]-r[2]*r[4]}
-  const na=S.noaltTop.slice(0,n).reduce((s,r)=>s+r[1],0),moved=a*iv+na,ni=(K.imp-moved)/K.nilai;
-  $('#s1v').textContent=pc(a,0)+' dari '+rp(iv);$('#s2v').textContent=n+' zat aktif ('+rp(na)+')';
-  $('#ssr').innerHTML='<div><b>'+pc(K.imp/K.nilai,1)+'</b><span>pangsa nilai impor saat ini</span></div><div class="hot"><b>'+pc(ni,1)+'</b><span>pangsa impor setelah skenario</span></div><div><b>'+esc(rp(moved))+'</b><span>belanja beralih ke produk lokal</span></div><div><b class="'+(a*dc>=0?'':'imp')+'">'+(a*dc>=0?'hemat ':'tambah ')+esc(rp(Math.abs(a*dc)))+'</b><span>selisih biaya dari substitusi (harga unit lokal vs impor)</span></div>';
-  $('#ssl').innerHTML=lst(S.noaltTop.map(([i,v],k)=>[i,(k<n?'✓ ':'')+rp(v)]))}
-$('#sp').addEventListener('change',simP);$('#s1').addEventListener('input',simS);$('#s2').addEventListener('input',simS);
-['#spl','#ssl'].forEach(s=>$(s).addEventListener('click',e=>{const a=e.target.closest('a[data-i]');if(a)openMol(+a.dataset.i,true)}));
-
-/* ---------- harga & catatan ---------- */
-function harga(){const d=S.disp;
-  $('#dis-h').textContent=nf(d.n15)+' dari '+nf(d.n)+' produk berharga tunggal dibayar dengan selisih lebih dari 1,5×';
-  $('#dis-p').textContent='Produk berikut tidak memakai harga zonasi, jadi seharusnya harganya sama di seluruh Indonesia. Tetapi di antara satker yang membelinya (minimal 5 satker), harga per unit yang tercatat berbeda. Jika semua transaksi dibayar setara median, selisihnya sekitar '+rp(d.excess)+'. Penyebabnya perlu dicek: negosiasi, addendum, perbedaan kemasan, atau salah input. Rata-rata potongan dari harga katalog adalah '+pc(S.disc,1)+'.';
-  $('#dis tbody').innerHTML=d.top.map(r=>'<tr><td data-l="Produk">'+esc(r[0])+'</td><td data-l="Penyedia">'+esc(r[1])+'</td><td class="r" data-l="Satker">'+nf(r[2])+'</td><td class="r nw" data-l="Min">'+nf(r[3])+'</td><td class="r nw" data-l="Median">'+nf(r[4])+'</td><td class="r nw" data-l="Maks">'+nf(r[5])+'</td><td class="r nw imp" data-l="Di atas median">'+esc(rp(r[6]))+'</td></tr>').join('')}
-function catatan(){const m=D.meta,tot=m.status.reduce((a,s)=>a+s[1],0),mx=m.status[0][1];
-  $('#src').innerHTML=['Berkas e_purchasing_obat_v6_2026 per 14-09-26: '+nf(m.rows)+' baris transaksi, tanggal order '+m.dmin+' s.d. '+m.dmax+'.','Nilai = qty × final_price (harga akhir setelah negosiasi).','"Semua pesanan" memuat status pengiriman DRAFT (pesanan sudah dibuat, belum dikirim). "Tanpa DRAFT" hanya memuat pesanan yang sudah diproses.','Basis yang aktif: '+(sc==='all'?'semua pesanan':'tanpa DRAFT')+', '+rp(S.kpi.nilai)+'.'].map(s=>'<li>'+esc(s)+'</li>').join('');
-  $('#stt').innerHTML=m.status.map(([k,v])=>'<div class="row"><div class="nm">'+esc(k)+'</div>'+rowBar([[v/mx,k==='DRAFT'?C.imp:C.loc]])+'<div class="n">'+pc(v/tot,0)+'</div></div>').join('')}
-
-function render(){S=D.S[sc];M=S.mols;if(sel!=null&&sel>=M.length)sel=null;
-  rail();impor();pasar();table();detail();harga();catatan();
-  $('#sp').innerHTML=S.pens.map(p=>'<option value="'+p.i+'">'+esc(p.n)+' · '+esc(rp(p.v))+'</option>').join('');simP();simS();
-  const ks=[...new Set(M.map(m=>m.k))].sort();$('#fk').innerHTML='<option value="">Semua kategori</option>'+ks.map(k=>'<option'+(k===st.k?' selected':'')+'>'+esc(k)+'</option>').join('');
-  runMx()}
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{sc=b.dataset.s;sel=null;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));anim=true;render()}));
-
+function sim(){
+  const p=S.pens.find(x=>x.i===+$('#sp').value)||S.pens[0];
+  $('#spo').innerHTML=p.so.length?'<b class="big I">'+p.so.length+' obat</b>langsung kehilangan pemasok jika <b>'+esc(p.n)+'</b> berhenti. Nilai belanjanya '+esc(rp(p.vs))+', dibeli oleh '+nf(p.ss)+' satker.'+(p.sl.length?' Selain itu, '+p.sl.length+' obat lain hanya tersisa pemasok impor.':'')+'<div class="lst">'+p.so.slice(0,24).map(i=>'<button data-i="'+i+'">'+esc(M[i].n.length>34?M[i].n.slice(0,33)+'…':M[i].n)+'</button>').join('')+'</div>'
+    :'<b class="big L">Aman</b>Semua obat yang dipasok <b>'+esc(p.n)+'</b> ('+nf(p.nm)+' zat aktif, '+esc(rp(p.v))+') masih punya pemasok lain di e-Katalog.'+(p.sl.length?' Tetapi untuk '+p.sl.length+' obat, pemasok yang tersisa hanya produk impor.':'');
+}
+function openMol(i){
+  const m=M[i];if(!m)return;const is=m.i/m.v;
+  const mo=m.mo,mm=Math.max(...mo,1);
+  const verdict=m.nl===0?'<span class="I">belum ada industri dalam negeri</span> yang memasoknya':m.nl<=2?'hanya <b>'+m.nl+' industri dalam negeri</b> yang memasoknya, jadi <b>perlu diwaspadai</b>':'dipasok <b class="L">'+m.nl+' industri dalam negeri</b>, jadi relatif aman';
+  $('#box').innerHTML='<button class="x" id="dx" aria-label="Tutup">×</button><div class="sm mu">'+esc(m.k)+' · '+esc(m.k3)+(m.a?' · '+esc(ATC[m.a]||m.a):'')+'</div><h3 id="dt">'+esc(m.n)+'</h3>'+
+  '<p class="say">Sepanjang 2026, pemerintah membeli <b>'+esc(rp(m.v))+'</b> untuk obat ini lewat e-Katalog, oleh '+nf(m.s)+' satker. '+(is>.99?'<span class="I">Seluruhnya produk impor.</span>':is<.01?'<span class="L">Seluruhnya buatan dalam negeri.</span>':'<span class="I">'+pc(is)+'</span> nilainya untuk produk impor.')+' Saat ini '+verdict+'.</p>'+
+  '<div class="facts"><div><b>'+esc(rps(m.v))+'</b><span>nilai belanja</span></div><div><b>'+esc(un(m.q))+'</b><span>unit dibeli</span></div><div><b>'+m.nl+' / '+m.np+'</b><span>industri dalam negeri / semua</span></div></div>'+
+  '<div class="sm mu" style="margin-bottom:4px">Belanja per bulan</div><svg viewBox="0 0 120 34" preserveAspectRatio="none" style="width:100%;height:60px;display:block" aria-hidden="true">'+mo.map((v,k)=>'<rect x="'+(k*10+1.5)+'" width="7" y="'+(34-32*v/mm)+'" height="'+(32*v/mm)+'" rx="1.5" fill="var(--sky)"/>').join('')+'</svg><div class="sm mu" style="display:flex;justify-content:space-between;margin-bottom:16px"><span>Okt 2025</span><span>Sep 2026</span></div>'+
+  '<div class="scroll"><table class="pt"><thead><tr><th>Produk dan industri</th><th class="r">Harga per unit</th><th class="r">Belanja</th></tr></thead><tbody>'+
+  m.pr.slice(0,8).map(p=>'<tr><td><span class="'+(p[2]==='IMPORT'?'I':'L')+'">●</span> '+esc(p[0])+'<div class="sm mu">'+esc(PN[p[1]])+' · '+(p[2]==='IMPORT'?'impor':p[2]==='LOCAL'?'dalam negeri':'status tidak tercatat')+' · '+nf(p[7])+' satker</div></td><td class="r">'+(p[4]===p[6]?'Rp'+nf(p[5]):'Rp'+nf(p[4])+'–'+nf(p[6]))+'</td><td class="r">'+esc(rps(p[8]))+'</td></tr>').join('')+'</tbody></table></div>';
+  $('#sug').style.display='none';$('#dlg').classList.add('on');$('#dx').focus();
+}
+const close=()=>$('#dlg').classList.remove('on');
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'||e.target.id==='dx')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&!b.closest('#dlg'))openMol(+b.dataset.i);const c=e.target.closest('[data-q]');if(c){$('#q').value=c.dataset.q;suggest()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.rk[data-i]'))openMol(+e.target.dataset.i)});
+function suggest(){const q=$('#q').value.trim().toLowerCase(),box=$('#sug');if(q.length<2){box.style.display='none';return}
+  const r=M.map((m,i)=>({m,i})).filter(x=>x.m.n.toLowerCase().includes(q)).sort((a,b)=>b.m.v-a.m.v).slice(0,8);
+  box.innerHTML=r.length?r.map(x=>'<button data-i="'+x.i+'" role="option"><span>'+esc(x.m.n)+'</span><span class="mu sm nw">'+esc(rps(x.m.v))+'</span></button>').join(''):'<div style="padding:12px 16px" class="mu">Tidak ditemukan. Coba nama zat aktif dalam bahasa Inggris, mis. "paracetamol".</div>';box.style.display='block'}
+$('#q').addEventListener('input',suggest);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#sug button');if(b)b.click()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#sug').style.display='none'});
+function setBy(b){by=b;$('#byv').setAttribute('aria-pressed',b==='v');$('#byq').setAttribute('aria-pressed',b==='q');tk1();tk3()}
+$('#byv').addEventListener('click',()=>setBy('v'));$('#byq').addEventListener('click',()=>setBy('q'));
+$('#cat').addEventListener('change',e=>{st.cat=e.target.value;render()});
+$('#sc').addEventListener('change',e=>{st.sc=e.target.value;render()});
+$('#sp').addEventListener('change',sim);
+function render(){S=D.S[st.sc];M=S.mols;hero();tk1();tk3();tk5();
+  $('#tkdn').textContent=nf(S.kpi.tkdn,1)+'%';
+  const cur=$('#sp').value;$('#sp').innerHTML=S.pens.map(p=>'<option value="'+p.i+'">'+esc(p.n)+' ('+esc(rps(p.v))+')</option>').join('');if(cur)$('#sp').value=cur;sim()}
 async function load(){
-  const res=await fetch('data.json');const len=+res.headers.get('Content-Length')||0,rd=res.body.getReader(),ch=[];let got=0;
-  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#ld').textContent='Memuat data… '+nf(got/1e6,1)+' MB'+(len?' dari '+nf(len/1e6,1)+' MB':'')}
+  const res=await fetch('data.json'),rd=res.body.getReader(),ch=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('#h1').textContent='Memuat data e-Katalog… '+nf(got/1e6,1)+' MB'}
   const buf=new Uint8Array(got);let o=0;for(const c of ch){buf.set(c,o);o+=c.length}
-  D=JSON.parse(new TextDecoder().decode(buf));$('#ld').remove();zon();render();
-  const ins=M.findIndex(m=>/^Insulin Aspart, Human$/i.test(m.n));if(ins>=0){sel=ins;table();detail()}
+  D=JSON.parse(new TextDecoder().decode(buf));PN=D.meta.pens;tk4();render();
 }
-load().catch(e=>{$('#ld').textContent='Data gagal dimuat: '+e.message});
+load().catch(e=>{$('#h1').textContent='Data gagal dimuat';$('#lede').textContent=e.message});
 }
 </script>
 </body>
