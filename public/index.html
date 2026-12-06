@@ -94,6 +94,7 @@ button,select,input{font:inherit;color:inherit}
   <button role="tab" data-t="tk4" id="t-tk4"><i>TK4</i><span><b>Harga per wilayah</b><small>Sama di seluruh Indonesia?</small></span></button>
   <button role="tab" data-t="tk2" id="t-tk2"><i>TK2</i><span><b>Bahan baku</b><small>Apa yang belum terjawab</small></span></button>
   <button role="tab" data-t="sim" id="t-sim"><i>⇄</i><span><b>Simulasi</b><small>Bagaimana jika…?</small></span></button>
+  <button role="tab" data-t="brief" id="t-brief"><i>✎</i><span><b>Policy brief</b><small>Susun draf dari temuan</small></span></button>
   <button role="tab" data-t="explorer" id="t-explorer"><i>⌕</i><span><b>Explorer</b><small>Semua zat aktif</small></span></button>
   <div class="foot">Prototipe bahan pelatihan BKPK Kemenkes. Bukan publikasi resmi. Sumber: e-Purchasing obat 2026 (v6, 14-09-26), 472.451 transaksi, order 8 Okt 2025–21 Sep 2026.</div>
 </nav>
@@ -256,6 +257,52 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px}
       <label for="sl2" class="sm">Mulai produksi lokal untuk <b id="s2v"></b> obat impor terbesar yang belum punya produsen dalam negeri</label><input type="range" id="sl2" min="0" max="30" step="1" value="5">
       <label for="sl1" class="sm">Alihkan <b id="s1v"></b> pembelian impor ke produk lokal, untuk obat yang sudah punya produsen dalam negeri</label><input type="range" id="sl1" min="0" max="100" step="10" value="50">
       <div class="out" id="sso" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<style>
+.bw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.bs{display:grid;gap:12px}
+.bs .card h3{font-size:16px;margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.bs .card h3 i{font-style:normal;background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:12.5px}
+.fc{display:grid;grid-template-columns:22px 40px minmax(0,1fr);gap:8px;align-items:start;padding:9px 6px;border-radius:10px;cursor:pointer;font-size:14px;line-height:1.45}
+.fc:hover{background:var(--hov)}
+.fc input{width:18px;height:18px;accent-color:var(--acc);margin-top:2px}
+.fc em{font-style:normal;font-size:11px;font-weight:800;background:var(--ln);border-radius:6px;padding:2px 0;text-align:center;margin-top:1px}
+.fc small{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.bi{width:100%;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:9px 11px;font-size:15px;min-height:42px}
+.bi:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.8fr) 36px;gap:6px;margin-bottom:6px}
+.rr button{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer;border-radius:8px}
+.rr button:hover{background:var(--hov);color:var(--imp)}
+.bb{display:flex;flex-wrap:wrap;gap:8px}
+.bb button{border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.bb button.pr{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.bb button:hover{border-color:var(--acc)}
+.pw{position:sticky;top:0}
+.paper{background:#fff;color:#10223a;border:1px solid var(--ln);border-radius:12px;padding:clamp(18px,2.4vw,32px);box-shadow:0 10px 30px #0f213014;max-height:calc(100vh - 200px);overflow:auto;font-size:14.5px;line-height:1.6}
+.paper h1{font-size:24px;font-weight:800;margin-bottom:4px;color:#0b3c49}
+.paper h2{font-size:15px;font-weight:800;margin:18px 0 6px;color:#0b3c49;text-transform:none}
+.paper .meta{font-size:12.5px;color:#5b6f7c;margin-bottom:10px}
+.paper ol,.paper ul{margin:0;padding-left:20px}.paper li{margin-bottom:5px}
+.paper table{font-size:13.5px;margin-top:4px}.paper th{color:#5b6f7c;cursor:default}.paper td,.paper th{border-color:#dde8ea}
+.paper .ph0{color:#9aa9b2;font-style:italic}
+.cp{font-size:13px;color:var(--acc);margin-left:6px}
+@media(max-width:1100px){.bw{grid-template-columns:minmax(0,1fr)}.pw{position:static}.paper{max-height:none}}
+@media(max-width:560px){.rr{grid-template-columns:minmax(0,1fr) 36px}.rr input:nth-child(2),.rr input:nth-child(3){grid-column:1/2}}
+</style>
+<section class="pane" id="p-brief" role="tabpanel">
+  <div class="ph"><div><h2>Susun policy brief</h2><p class="ans">Pilih temuan, pilih opsi kebijakan, tulis rekomendasi. Drafnya tersusun otomatis di kanan, dan angkanya ikut filter di atas.</p></div>
+    <div class="bb"><button id="bex">Lihat contoh jadi</button><button id="brs">Kosongkan</button><button id="bcp" class="pr">Salin draf</button><span class="cp" id="bcm" aria-live="polite"></span></div></div>
+  <div class="bw">
+    <div class="bs">
+      <div class="card"><h3><i>1</i>Judul dan kelompok</h3><p class="sm mu">Judul yang baik berupa kesimpulan, bukan topik.</p>
+        <input class="bi" id="bt" placeholder="Judul policy brief" aria-label="Judul policy brief"><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input class="bi" id="bg" placeholder="Nama kelompok" aria-label="Nama kelompok" style="flex:1 1 180px"><div class="bb"><button id="bts">Pakai judul usulan</button></div></div></div>
+      <div class="card"><h3><i>2</i>Pilih 3–4 temuan terkuat</h3><div id="bf"></div></div>
+      <div class="card"><h3><i>3</i>Opsi kebijakan</h3><div id="bo"></div><label class="sm mu" for="box" style="display:block;margin-top:8px">Opsi lain (opsional)</label><input class="bi" id="box" placeholder="Tulis opsi lain dari diskusi kelompok"></div>
+      <div class="card"><h3><i>4</i>Rekomendasi</h3><p class="sm mu">Siapa melakukan apa, kapan.</p><div id="brc"></div><div class="bb" style="margin-top:6px"><button id="bad">+ Tambah rekomendasi</button></div></div>
+    </div>
+    <div class="pw"><div class="paper" id="bp"></div></div>
   </div>
 </section>
 
@@ -458,7 +505,70 @@ $('#xq').addEventListener('input',()=>{st.xp=0;explorer()});$('#x1').addEventLis
 $('#xt thead').addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;st.xd=st.xs===k?-st.xd:(k==='n'?1:-1);st.xs=k;st.xp=0;explorer()});
 $('#xp').addEventListener('click',()=>{st.xp--;explorer()});$('#xn').addEventListener('click',()=>{st.xp++;explorer()});
 
-function render(){S=D.S[st.sc];M=S.mols;ringkasan();tk1();tk3();tk5();tk2();explorer();
+/* ---------- policy brief ---------- */
+const BR0=()=>({sel:{f1:1,f3:1,f4:1},opt:{B:1},n:10,title:'',group:'',other:'',recs:[{w:'',a:'',t:''}]});
+let BR=BR0();try{const x=JSON.parse(localStorage.getItem('rko-brief')||'null');if(x&&x.recs)BR=Object.assign(BR0(),x)}catch(e){}
+const saveBR=()=>{try{localStorage.setItem('rko-brief',JSON.stringify(BR))}catch(e){}};
+function bfacts(){
+  const L=list(),v=L.reduce((a,m)=>a+m.v,0),i=L.reduce((a,m)=>a+m.i,0),q=L.reduce((a,m)=>a+m.q,0),iq=L.reduce((a,m)=>a+(m.iq||0),0),w=word();
+  const T=L.slice().sort((a,b)=>b.v-a.v).slice(0,20),full=T.filter(m=>m.is>.99),A=T.filter(m=>m.nl>2),Wn=T.filter(m=>m.nl>=1&&m.nl<=2),X=T.filter(m=>m.nl===0);
+  const nl0=L.filter(m=>m.nl===0&&m.i>0),nv=nl0.reduce((a,m)=>a+m.i,0),G=Object.entries(atcG()).sort((a,b)=>b[1].v-a[1].v),Z=D.zonasi;
+  const F=[{id:'f1',tk:'TK1',t:'Produk impor hanya '+pc(iq/q,1)+' dari jumlah unit '+w+' yang dibeli lewat e-Katalog 2026, tetapi menyerap '+pc(i/v,1)+' dari nilai belanja ('+rp(i)+' dari '+rp(v)+').'}];
+  if(full.length)F.push({id:'f2',tk:'TK1',t:full.length+' dari 20 '+w+' dengan belanja terbesar seluruhnya impor, antara lain '+full.slice(0,3).map(m=>m.n).join(', ')+'.'});
+  if(i>0)F.push({id:'f3',tk:'TK1',t:pc(nv/i,1)+' nilai impor dibelanjakan untuk '+nl0.length+' zat aktif yang belum punya satu pun produsen dalam negeri di e-Katalog. Preferensi produk lokal tidak bisa menjawab kekosongan ini.'});
+  F.push({id:'f4',tk:'TK3',t:'Dari 20 '+w+' dengan belanja terbesar, hanya '+A.length+' yang diproduksi lebih dari dua industri dalam negeri. Sebanyak '+Wn.length+' hanya punya 1–2 produsen'+(Wn.length?' (antara lain '+Wn.slice(0,3).map(m=>m.n).join(', ')+')':'')+', dan '+X.length+' belum punya produsen dalam negeri.'});
+  if(G.length){const hi=G.filter(([c,g])=>g.i/g.v>.9&&g.v>5e10).map(([c])=>(ATC[c]||c).toLowerCase());F.push({id:'f5',tk:'TK5',t:(ATC[G[0][0]]||G[0][0])+' menyerap anggaran terbesar ('+rp(G[0][1].v)+')'+(hi.length?', sedangkan '+hi.slice(0,3).join(', ')+' hampir seluruhnya impor':'')+'.'})}
+  F.push({id:'f6',tk:'TK4',t:'Harga katalog obat yang sama di Papua sekitar '+nf(Z['PAPUA TENGAH'][0],0)+'% lebih mahal dibandingkan di Jawa, sementara NTT dan Maluku sekitar '+nf(Z['MALUKU'][0],0)+'% lebih mahal.'});
+  if(S.kpi.tkdn)F.push({id:'f7',tk:'TK2',t:'Rata-rata TKDN produk ber-TKDN baru '+nf(S.kpi.tkdn,1)+'%, menandakan banyak komponen, termasuk bahan baku, masih didatangkan dari luar.'});
+  return {F,v,i,T,Wn};
+}
+function bopts(fx){
+  const L=list(),na=L.filter(m=>m.nl===0&&m.i>0).sort((a,b)=>b.i-a.i),alt=L.filter(m=>m.nl>0).reduce((s,m)=>s+m.i,0),n=Math.min(BR.n,na.length),mv=na.slice(0,n).reduce((s,m)=>s+m.i,0);
+  const prog=fx.Wn.map(m=>m.n);
+  return [{id:'A',h:'Perketat preferensi produk dalam negeri di e-Katalog',d:'Dampak kecil: impor yang sudah punya padanan lokal hanya '+rp(alt)+' ('+pc(alt/fx.v,1)+' belanja). Cepat dijalankan lewat aturan pengadaan, tetapi tidak menyentuh impor yang belum punya padanan.'},
+    {id:'B',h:'Bangun produksi dalam negeri untuk '+n+' zat aktif impor terbesar',d:'Dampak besar: porsi impor turun dari '+pc(fx.i/fx.v,1)+' menjadi sekitar '+pc((fx.i-mv)/fx.v,1)+'. Butuh 3–5 tahun, investasi, dan kepastian pembelian. Prioritas: '+na.slice(0,Math.min(n,5)).map(m=>m.n).join(', ')+(n>5?', dan lainnya':'')+'.',slider:true},
+    {id:'C',h:'Tambah produsen cadangan untuk obat yang hanya punya 1–2 pembuat',d:'Tidak mengubah porsi impor, tetapi mengurangi risiko kekosongan'+(prog.length?' untuk '+prog.slice(0,4).join(', '):'')+'. Perlu jaminan volume pembelian pemerintah.'}];
+}
+const EXREC=[{w:'Ditjen Farmalkes bersama BKPK',a:'Tetapkan daftar 10 zat aktif prioritas pengembangan produksi dalam negeri',t:'2027, triwulan I'},{w:'Ditjen Farmalkes dan LKPP',a:'Siapkan kontrak pembelian multi-tahun lewat e-Katalog bagi industri yang memproduksi zat aktif prioritas',t:'2027'},{w:'Ditjen Farmalkes dan Ditjen P2P',a:'Tambah produsen cadangan untuk obat program TB, HIV, dan KB',t:'2027'},{w:'LKPP dan Ditjen Farmalkes',a:'Wajibkan pembelian produk dalam negeri bila padanan setara tersedia',t:'2027, semester I'},{w:'BKPK',a:'Pantau porsi produk dalam negeri menurut jumlah unit dan menurut nilai belanja',t:'Setiap semester'}];
+const btitle=()=>'Kemandirian '+(st.cat==='Vaksin'?'Vaksin':'Obat')+' Kuat di Volume, Lemah di Nilai';
+function brief(){
+  if(!D)return;const fx=bfacts(),O=bopts(fx);
+  $('#bt').value=BR.title;$('#bg').value=BR.group;$('#box').value=BR.other;
+  $('#bf').innerHTML=fx.F.map(f=>'<label class="fc"><input type="checkbox" data-f="'+f.id+'"'+(BR.sel[f.id]?' checked':'')+'><em>'+f.tk+'</em><span>'+esc(f.t)+'</span></label>').join('');
+  $('#bo').innerHTML=O.map(o=>'<label class="fc" style="grid-template-columns:22px minmax(0,1fr)"><input type="checkbox" data-o="'+o.id+'"'+(BR.opt[o.id]?' checked':'')+'><span><b>'+esc(o.h)+'</b><small>'+esc(o.d)+'</small></span></label>'+(o.slider?'<div style="padding:0 6px 6px 36px"><input type="range" id="bn" min="1" max="30" value="'+BR.n+'" aria-label="Jumlah zat aktif prioritas"></div>':'')).join('');
+  $('#brc').innerHTML=BR.recs.map((r,k)=>'<div class="rr"><input class="bi" data-r="'+k+'" data-k="w" placeholder="Siapa" value="'+esc(r.w)+'"><input class="bi" data-r="'+k+'" data-k="a" placeholder="Melakukan apa" value="'+esc(r.a)+'"><input class="bi" data-r="'+k+'" data-k="t" placeholder="Kapan" value="'+esc(r.t)+'"><button data-rd="'+k+'" aria-label="Hapus rekomendasi">×</button></div>').join('');
+  bpaper(fx,O);
+}
+function bdoc(fx,O){
+  const F=fx.F.filter(f=>BR.sel[f.id]),OP=O.filter(o=>BR.opt[o.id]),R=BR.recs.filter(r=>r.w||r.a||r.t),w=word();
+  const lim=['Bahan baku obat (TK2) belum terjawab karena e-Katalog hanya mencatat obat jadi. Diperlukan data asal bahan baku dari industri farmasi, BPOM, dan BPS.','Distribusi obat ke daerah belum terlihat. Diperlukan data e-Report PBF, dengan Nomor Izin Edar sebagai kunci penggabung.',(st.sc==='all'?'Analisis memakai semua pesanan, termasuk pesanan DRAFT yang belum dikirim.':'Analisis tidak memasukkan pesanan DRAFT yang belum dikirim.'),'Jumlah industri dihitung dari pemegang produk di e-Katalog, bukan dari data izin produksi.'];
+  return {title:BR.title||btitle(),group:BR.group,sum:(BR.sel.f1&&F.length?'':'Belanja '+w+' lewat e-Katalog 2026 mencapai '+rp(fx.v)+', dan '+pc(fx.i/fx.v,1)+' di antaranya untuk produk impor. ')+(F.length?F.slice(0,2).map(f=>f.t).join(' '):'')+(R[0]?' Rekomendasi utama: '+R[0].a.charAt(0).toLowerCase()+R[0].a.slice(1)+'.':''),
+    bg:'UU No. 17 Tahun 2023 tentang Kesehatan mengamanatkan kemandirian sediaan farmasi melalui penguatan industri dalam negeri, sejalan dengan Inpres No. 6 Tahun 2016 dan Renstra Kemenkes 2025–2029 (Permenkes No. 12 Tahun 2025). Belanja obat lewat e-Katalog dalam skema JKN adalah instrumen strategis untuk mendorong produk dalam negeri. Brief ini memetakan arah belanja tersebut dari '+nf(D.meta.rows)+' transaksi e-Purchasing dengan tanggal order '+D.meta.dmin+' sampai '+D.meta.dmax+'.',F,OP,other:BR.other,R,lim};
+}
+function bpaper(fx,O){
+  const d=bdoc(fx,O),ph=t=>'<p class="ph0">'+t+'</p>';
+  $('#bp').innerHTML='<h1>'+esc(d.title)+'</h1><div class="meta">Policy brief'+(d.group?' · '+esc(d.group):'')+' · Data e-Katalog obat 2026</div>'+
+  '<h2>Ringkasan eksekutif</h2><p>'+esc(d.sum)+'</p><h2>Latar belakang</h2><p>'+esc(d.bg)+'</p>'+
+  '<h2>Temuan</h2>'+(d.F.length?'<ol>'+d.F.map(f=>'<li>'+esc(f.t)+'</li>').join('')+'</ol>':ph('Centang temuan di langkah 2.'))+
+  '<h2>Opsi kebijakan</h2>'+(d.OP.length||d.other?'<ol>'+d.OP.map(o=>'<li><b>'+esc(o.h)+'.</b> '+esc(o.d)+'</li>').join('')+(d.other?'<li>'+esc(d.other)+'</li>':'')+'</ol>':ph('Pilih opsi di langkah 3.'))+
+  '<h2>Rekomendasi</h2>'+(d.R.length?'<div class="scroll"><table><thead><tr><th>No</th><th>Rekomendasi</th><th>Pelaksana</th><th>Waktu</th></tr></thead><tbody>'+d.R.map((r,k)=>'<tr><td>'+(k+1)+'</td><td>'+esc(r.a)+'</td><td>'+esc(r.w)+'</td><td>'+esc(r.t)+'</td></tr>').join('')+'</tbody></table></div>':ph('Isi rekomendasi di langkah 4.'))+
+  '<h2>Keterbatasan dan kebutuhan data</h2><ul>'+d.lim.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+}
+function btext(){const fx=bfacts(),d=bdoc(fx,bopts(fx));return [d.title.toUpperCase(),'Policy brief'+(d.group?' · '+d.group:'')+' · Data e-Katalog obat 2026','','RINGKASAN EKSEKUTIF',d.sum,'','LATAR BELAKANG',d.bg,'','TEMUAN',...d.F.map((f,k)=>(k+1)+'. '+f.t),'','OPSI KEBIJAKAN',...d.OP.map((o,k)=>(k+1)+'. '+o.h+'. '+o.d),...(d.other?[(d.OP.length+1)+'. '+d.other]:[]),'','REKOMENDASI',...d.R.map((r,k)=>(k+1)+'. '+r.a+' (Pelaksana: '+r.w+'; Waktu: '+r.t+')'),'','KETERBATASAN DAN KEBUTUHAN DATA',...d.lim.map(t=>'- '+t)].join('\n')}
+const bupd=()=>{saveBR();const fx=bfacts();bpaper(fx,bopts(fx))};
+$('#p-brief').addEventListener('change',e=>{const f=e.target.dataset.f,o=e.target.dataset.o;if(f){BR.sel[f]=e.target.checked?1:0;bupd()}if(o){BR.opt[o]=e.target.checked?1:0;bupd()}});
+$('#p-brief').addEventListener('input',e=>{const t=e.target;if(t.id==='bn'){BR.n=+t.value;saveBR();brief();$('#bn').focus();return}if(t.id==='bt')BR.title=t.value;else if(t.id==='bg')BR.group=t.value;else if(t.id==='box')BR.other=t.value;else if(t.dataset.r!=null)BR.recs[+t.dataset.r][t.dataset.k]=t.value;else return;bupd()});
+$('#p-brief').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.rd!=null){BR.recs.splice(+t.dataset.rd,1);if(!BR.recs.length)BR.recs.push({w:'',a:'',t:''});saveBR();brief()}
+  else if(t.id==='bad'){BR.recs.push({w:'',a:'',t:''});saveBR();brief();const I=$$('#brc input[data-k="w"]');I.at(-1).focus()}
+  else if(t.id==='bts'){BR.title=btitle();saveBR();brief()}
+  else if(t.id==='bex'){BR={sel:{f1:1,f2:1,f3:1,f4:1,f5:1},opt:{A:1,B:1,C:1},n:10,title:btitle(),group:BR.group,other:'',recs:EXREC.map(r=>({...r}))};saveBR();brief()}
+  else if(t.id==='brs'){BR=BR0();saveBR();brief()}
+  else if(t.id==='bcp'){const txt=btext(),html='<div style="font-family:Calibri,Arial,sans-serif">'+$('#bp').innerHTML+'</div>',ok=()=>{$('#bcm').textContent='Tersalin. Tempel di Word.';setTimeout(()=>$('#bcm').textContent='',3000)};
+    try{if(window.ClipboardItem&&navigator.clipboard.write){navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]).then(ok,()=>navigator.clipboard.writeText(txt).then(ok,()=>{$('#bcm').textContent='Tidak bisa menyalin otomatis. Blok teks di kanan lalu salin.'}))}else navigator.clipboard.writeText(txt).then(ok,()=>{$('#bcm').textContent='Tidak bisa menyalin otomatis. Blok teks di kanan lalu salin.'})}catch(err){$('#bcm').textContent='Tidak bisa menyalin otomatis. Blok teks di kanan lalu salin.'}}
+});
+
+function render(){S=D.S[st.sc];M=S.mols;ringkasan();tk1();tk3();tk5();tk2();explorer();brief();
   const cur=$('#sp').value;$('#sp').innerHTML=S.pens.map(p=>'<option value="'+p.i+'">'+esc(p.n)+' ('+esc(rps(p.v))+')</option>').join('');if(cur)$('#sp').value=cur;simP();simS()}
 show(location.hash.slice(1)||'ringkasan');
 async function load(){
